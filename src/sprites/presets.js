@@ -14,7 +14,7 @@ const PRESETS = [
     spec: {"pack":"russian-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#8593ad","second":null},"eye":"#86d96f","palette":{"F0":"#dbe3f1","F1":"#adb9cf","F2":"#8593ad","F3":"#64708e","F4":"#454d6c","C0":"#dbe3f1","C1":"#adb9cf","C2":"#8593ad","C3":"#64708e","C4":"#454d6c","I1":"#c9a7b8","I2":"#9f8299","O":"#232740","OL":"#3f4768","OC":"#232740","OCL":"#3f4768","IR":"#86d96f","IR2":"#4fa648","Q":"#7a6f8c","MO":"#343a58","WH":"#eef2fa"}} },
   // 아래 6개는 털색만 정하고 명암은 자동으로 만든다.
   { id: "corgi", name: {"ko":"콩이","en":"Kongi"},
-    spec: {"species":"dog","ears":"pointy","tail":"plume","pattern":["muzzle","belly","socks","blaze"],"fluffy":false,"colors":{"main":"#e0974a","second":"#fbf3e6"},"eye":"#7a4a32"} },
+    spec: {"pack":"corgi-gemini","species":"dog","ears":"pointy","tail":"plume","pattern":["muzzle","belly","socks","blaze"],"fluffy":false,"colors":{"main":"#e0974a","second":"#fbf3e6"},"eye":"#7a4a32"} },
   { id: "poodle", name: {"ko":"초코","en":"Choco"},
     spec: {"species":"dog","ears":"floppy","tail":"plume","pattern":[],"fluffy":true,"colors":{"main":"#b8703f","second":null},"eye":"#4a2e26"} },
   { id: "jindo", name: {"ko":"백구","en":"Baekgu"},
