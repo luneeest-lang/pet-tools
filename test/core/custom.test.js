@@ -43,3 +43,19 @@ test("making a pet adds a custom pet and makes it active; editing keeps its bond
   assert.deepStrictEqual([pet.spec.species, pet.name, pet.affinity.points], ["dog", "흰둥이", 33]);
   assert.strictEqual(editCustom(s.pets[0], {}, "x"), null);
 });
+
+test("a pet based on a friend keeps that friend's picture and only stores the new coat colors", () => {
+  const s = cleanSpec({ base: "corgi", colors: { main: "#333333", second: "#EEEEEE" }, ears: "x" });
+  assert.deepStrictEqual(s, { base: "corgi", species: "dog", pack: "corgi-gemini", recolor: { main: "#333333", second: "#eeeeee" } });
+  assert.deepStrictEqual(cleanSpec({ base: "cheese" }), { base: "cheese", species: "cat", pack: "cheese-gemini" });
+  assert.strictEqual(cleanSpec({ base: "dragon", species: "cat" }).base, undefined);
+});
+
+test("recoloring changes the coat but keeps the drawing and the eyes", () => {
+  const plain = renderAllFrames(cleanSpec({ base: "shiba" })).get("sit:0:");
+  const black = renderAllFrames(cleanSpec({ base: "shiba", colors: { main: "#222222" } })).get("sit:0:");
+  assert.strictEqual(plain.px.length, black.px.length);
+  let changed = 0, same = 0;
+  plain.px.forEach((c, i) => { assert.strictEqual(!!c, !!black.px[i]); if (c && c !== black.px[i]) changed++; else if (c) same++; });
+  assert.ok(changed > same, `changed ${changed} same ${same}`);
+});

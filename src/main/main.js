@@ -11,7 +11,8 @@ const { openSettings } = require("./settingsWindow.js");
 const { openAdopt } = require("./adoptWindow.js");
 const { catalog, strip, CATALOG_KEYS } = require("./adoptCatalog.js");
 const { openCreate } = require("./createWindow.js");
-const { cleanSpec, DEFAULTS, EARS, TAILS, PATTERNS } = require("../core/custom.js");
+const { cleanSpec, DEFAULT_BASE } = require("../core/custom.js");
+const { ANCHORS } = require("../sprites/recolor.js");
 const { nativeImage } = require("electron");
 const diag = require("./diagnostics.js");
 const { hitTest } = require("./hitTest.js");
@@ -213,12 +214,18 @@ function start() {
     for (const k of Object.keys(table)) if (k.startsWith("create.")) text[k.slice(7)] = table[k];
     const pet = state.controller.getPet();
     const restyle = mode === "restyle" && pet.origin === "custom";
-    return {
-      text, mode: restyle ? "restyle" : "new",
-      options: { ears: EARS, tails: TAILS, patterns: PATTERNS, defaults: DEFAULTS },
-      spec: restyle ? cleanSpec(pet.spec) : cleanSpec(DEFAULTS.dog),
-      name: restyle ? pet.name : ""
-    };
+    // 바탕 친구 목록(원래 색 그림)과 각 친구의 원래 털색
+    const bases = catalog(state.controller.getSave(), state.lang).map(({ strip: s, ...it }) => {
+      const preset = require("../sprites/presets.js").PRESETS.find(p => p.id === it.id);
+      const anchor = ANCHORS[preset.spec.pack] || {};
+      return { id: it.id, name: preset.name[state.lang] || preset.name.en, breed: it.breed, species: it.species, w: s.w, h: s.h,
+        image: nativeImage.createFromBitmap(s.buf, { width: s.width, height: s.height }).toDataURL(), main: anchor.main || null, second: anchor.second || null };
+    });
+    let spec;
+    if (restyle && pet.spec.base) spec = { base: pet.spec.base, colors: pet.spec.recolor || {} };
+    else if (restyle) spec = { base: DEFAULT_BASE[pet.spec.species] || "shiba", colors: { main: pet.spec.colors?.main, second: pet.spec.colors?.second } };
+    else spec = { base: DEFAULT_BASE.dog, colors: {} };
+    return { text, mode: restyle ? "restyle" : "new", bases, spec, name: restyle ? pet.name : "" };
   });
   ipcMain.handle("create:preview", (_e, spec) => stripImage(cleanSpec(spec)));
   ipcMain.handle("create:save", (e, { mode, spec, name } = {}) => {

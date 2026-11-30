@@ -9,9 +9,24 @@ const DEFAULTS = {
 };
 
 const isHex = v => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+// 바탕 친구(그림 묶음)로 만드는 우리 아이: 생김새는 그 친구 그림, 털색·흰 부분 색만 바꾼다.
+const DEFAULT_BASE = { dog: "shiba", cat: "cheese" };
+
+function cleanBaseSpec(src) {
+  const { PRESETS } = require("../sprites/presets.js");
+  const preset = PRESETS.find(p => p.id === src.base && p.spec.pack);
+  if (!preset) return null;
+  const colors = src.colors && typeof src.colors === "object" ? src.colors : (src.recolor || {});
+  const main = isHex(colors.main) ? colors.main.toLowerCase() : null;
+  const second = isHex(colors.second) ? colors.second.toLowerCase() : null;
+  const spec = { base: preset.id, species: preset.spec.species, pack: preset.spec.pack };
+  if (main) spec.recolor = { main, second };
+  return spec;
+}
 
 function cleanSpec(input) {
   const src = input && typeof input === "object" ? input : {};
+  if (typeof src.base === "string") { const s = cleanBaseSpec(src); if (s) return s; }
   const species = SPECIES.includes(src.species) ? src.species : "dog";
   const d = DEFAULTS[species];
   const colors = src.colors && typeof src.colors === "object" ? src.colors : {};
@@ -31,4 +46,4 @@ const cleanName = (name, fallback) => {
   return n || fallback;
 };
 
-module.exports = { cleanSpec, cleanName, SPECIES, EARS, TAILS, PATTERNS, DEFAULTS };
+module.exports = { cleanSpec, cleanName, DEFAULT_BASE, SPECIES, EARS, TAILS, PATTERNS, DEFAULTS };

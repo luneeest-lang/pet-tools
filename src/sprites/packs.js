@@ -30,11 +30,13 @@ function shadowFor(px, cols, rows, baseRow) {
   return out;
 }
 
-function packFrames(id) {
+// recolor: { main, second } 를 주면 털색만 바꿔 칠한다(우리 아이 만들기).
+function packFrames(id, recolor) {
   const pack = loadPack(id);
+  const palette = recolor ? require("./recolor.js").recolorPalette(id, pack.palette, recolor) : pack.palette;
   const out = new Map();
   for (const [key, s] of Object.entries(pack.frames)) {
-    const px = [...s].map(ch => (ch === "." ? null : pack.palette[DIGITS.indexOf(ch)]));
+    const px = [...s].map(ch => (ch === "." ? null : palette[DIGITS.indexOf(ch)]));
     out.set(key, { w: pack.cols, h: pack.rows, px, shadow: shadowFor(px, pack.cols, pack.rows, pack.baseRow) });
   }
   return out;

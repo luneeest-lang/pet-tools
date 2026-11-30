@@ -34,6 +34,14 @@
   .sw button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
   .sw input[type=color] { width: 44px; height: 20px; border: 0; padding: 0; background: none; cursor: pointer; }
   .sw .none { font: inherit; font-size: 11px; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
+  .bases { display: block; }
+  .bases .note { margin: 0 0 6px; }
+  .baseGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+  .base { border: 2px solid var(--line); border-radius: 8px; background: var(--bg); padding: 2px 2px 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; font: inherit; font-size: 11px; color: var(--muted); }
+  .base[hidden] { display: none; }
+  .base[aria-pressed="true"] { border-color: var(--accent); color: var(--fg); }
+  .base canvas { width: 58px; height: 48px; image-rendering: pixelated; }
+  .btn.small { padding: 4px 10px; font-size: 12px; align-self: center; }
   select, input[type=text] { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
   footer { border-top: 1px solid var(--line); background: var(--card); padding: 12px 20px; display: flex; gap: 12px; align-items: center; justify-content: flex-end; margin-top: 10px; }
   .btn { font: inherit; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
@@ -61,19 +69,14 @@
       <label><input type="radio" name="species" value="dog"><span id="dogLabel"></span></label>
       <label><input type="radio" name="species" value="cat"><span id="catLabel"></span></label>
     </fieldset>
+    <fieldset class="bases"><legend id="baseLabel"></legend><p class="note" id="baseHint"></p><div class="baseGrid" id="baseGrid"></div></fieldset>
     <fieldset><legend id="colorsLabel"></legend>
       <div class="swatches">
         <div class="sw"><button type="button" data-target="main" id="swMain"></button><input type="color" id="cMain"><span id="mainLabel"></span></div>
-        <div class="sw"><button type="button" data-target="second" id="swSecond"></button><input type="color" id="cSecond"><span id="secondLabel"></span><button type="button" class="none" id="noSecond"></button></div>
-        <div class="sw"><button type="button" data-target="eye" id="swEye"></button><input type="color" id="cEye"><span id="eyeLabel"></span></div>
+        <div class="sw"><button type="button" data-target="second" id="swSecond"></button><input type="color" id="cSecond"><span id="secondLabel"></span><button type="button" class="none" id="keepSecond"></button></div>
+        <button type="button" class="btn small" id="reset"></button>
       </div>
     </fieldset>
-    <fieldset>
-      <label><span id="earsLabel"></span><select id="ears"></select></label>
-      <label><span id="tailLabel"></span><select id="tail"></select></label>
-      <label><input type="checkbox" id="fluffy"><span id="fluffyLabel"></span></label>
-    </fieldset>
-    <fieldset id="patterns"><legend id="patternLabel"></legend></fieldset>
     <fieldset><label><span id="nameLabel"></span><input type="text" id="name" maxlength="20"></label></fieldset>
   </section>
 </main>

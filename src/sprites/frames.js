@@ -24,7 +24,7 @@ FRAME_LIST.forEach(f => { f.key = frameKey(f.pose, f.frame, f.flags); });
 function renderAllFrames(spec) {
   if (spec.pack) {
     // 그림 묶음에 없는 동작은 앉은 그림으로 채운다(그림 크기가 섞이지 않게).
-    const pack = packFrames(spec.pack), out = new Map();
+    const pack = packFrames(spec.pack, spec.recolor), out = new Map();
     for (const f of FRAME_LIST) out.set(f.key, pack.get(f.key) || pack.get(`${f.pose}:0:`) || pack.get("sit:0:"));
     return out;
   }
