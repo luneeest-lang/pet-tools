@@ -117,21 +117,25 @@ async function processAll({ cfg, sheets }) {
     const midX = (x0 + x1 + 1) / 2;
     for (let gy = 0; gy < rows; gy++) for (let gx = 0; gx < cols; gx++) {
       const sx = midX + (gx - cols / 2) * s, sy = y1 + 1 - (baseRow + 1 - gy) * s;
-      const counts = new Map(); let opaque = 0, total = 0;
+      const counts = new Map(); let opaque = 0, total = 0, dn = 0; const dsum = [0, 0, 0];
       for (let yy = Math.floor(sy); yy < Math.floor(sy + s); yy++) for (let xx = Math.floor(sx); xx < Math.floor(sx + s); xx++) {
         total++;
         if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
         const i = (yy * w + xx) * 4;
         if (!rgba[i + 3]) continue;
         opaque++;
+        if (0.3 * rgba[i] + 0.59 * rgba[i + 1] + 0.11 * rgba[i + 2] < 100) { dn++; dsum[0] += rgba[i]; dsum[1] += rgba[i + 1]; dsum[2] += rgba[i + 2]; }
         const key = ((rgba[i] >> 3) << 10) | ((rgba[i + 1] >> 3) << 5) | (rgba[i + 2] >> 3);
         const c = counts.get(key) || [0, 0, 0, 0];
         c[0]++; c[1] += rgba[i]; c[2] += rgba[i + 1]; c[3] += rgba[i + 2];
         counts.set(key, c);
       }
+      // darkEdge: 가는 외곽선이 도트 격자와 어긋나 점선처럼 끊기는 그림은, 칸의 1/4 이상이 외곽선이면 외곽선 색으로 찍는다.
+      const out_i = gy * cols + (flip ? cols - 1 - gx : gx);
+      if (cfg.darkEdge && dn >= total * 0.25 && opaque >= total * 0.3) { out[out_i] = [dsum[0] / dn, dsum[1] / dn, dsum[2] / dn]; continue; }
       if (opaque < total * 0.5) continue;
       let best = null; for (const c of counts.values()) if (!best || c[0] > best[0]) best = c;
-      out[gy * cols + (flip ? cols - 1 - gx : gx)] = [best[1] / best[0], best[2] / best[0], best[3] / best[0]];
+      out[out_i] = [best[1] / best[0], best[2] / best[0], best[3] / best[0]];
     }
     return out;
   }
