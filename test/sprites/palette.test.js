@@ -36,11 +36,11 @@ test("automatic palettes define every color key the renderer uses", () => {
   for (const k of keys) assert.match(pal[k] || "", /^#[0-9a-f]{6}$/, k);
 });
 
-test("there are twelve presets, six dogs and six cats, with unique ids", () => {
-  assert.strictEqual(PRESETS.length, 12);
-  assert.strictEqual(PRESETS.filter(p => p.spec.species === "dog").length, 6);
+test("there are thirteen presets, seven dogs and six cats, with unique ids", () => {
+  assert.strictEqual(PRESETS.length, 13);
+  assert.strictEqual(PRESETS.filter(p => p.spec.species === "dog").length, 7);
   assert.strictEqual(PRESETS.filter(p => p.spec.species === "cat").length, 6);
-  assert.strictEqual(new Set(PRESETS.map(p => p.id)).size, 12);
+  assert.strictEqual(new Set(PRESETS.map(p => p.id)).size, 13);
   for (const p of PRESETS) assert.ok(p.name.ko && p.name.en, p.id);
 });
 
