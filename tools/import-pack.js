@@ -101,8 +101,36 @@ async function processAll({ cfg, sheets }) {
   const images = {};
   for (const [id, sh] of Object.entries(sheets)) images[id] = await load(sh.url);
   const raw = {};
+  // 매달리기 그림에 AI가 그려 넣은 가로 막대(가는 선)를 지운다: 칸 폭의 40% 넘게 이어진 어두운 줄에서,
+  // 위나 아래에 몸이 없는 어두운 칸만 지운다(몸 외곽선은 남는다).
+  function stripLine(cell) {
+    const { w, h, rgba } = cell;
+    const dark = i => rgba[i * 4 + 3] && 0.3 * rgba[i * 4] + 0.59 * rgba[i * 4 + 1] + 0.11 * rgba[i * 4 + 2] < 90;
+    for (let y = 1; y < h - 1; y++) {
+      let n = 0;
+      for (let x = 0; x < w; x++) if (dark(y * w + x)) n++;
+      if (n < w * 0.4) continue;
+      for (let yy = y - 2; yy <= y + 2; yy++) {
+        if (yy < 1 || yy >= h - 1) continue;
+        for (let x = 0; x < w; x++) {
+          const i = yy * w + x;
+          if (!dark(i)) continue;
+          let above = false, below = false;
+          for (let k = 1; k <= 4; k++) {
+            if (yy - k >= 0 && rgba[((yy - k) * w + x) * 4 + 3] && !dark((yy - k) * w + x)) above = true;
+            if (yy + k < h && rgba[((yy + k) * w + x) * 4 + 3] && !dark((yy + k) * w + x)) below = true;
+          }
+          if (!(above && below)) rgba[i * 4 + 3] = 0;
+        }
+      }
+    }
+    return cell;
+  }
+
   for (const [key, [sheet, index, opts]] of Object.entries(cfg.frames)) {
-    raw[key] = resample(keepMain(cutCell(images[sheet], sheets[sheet].grid, index)), opts && opts.flip);
+    let cell = cutCell(images[sheet], sheets[sheet].grid, index);
+    if (opts && opts.stripLine) cell = stripLine(cell);
+    raw[key] = resample(keepMain(cell), opts && opts.flip);
   }
 
   // 팔레트: 기준 시트 그림들의 색을 k-평균으로 모은다. 모든 그림을 이 팔레트로 칠해 색을 통일한다.

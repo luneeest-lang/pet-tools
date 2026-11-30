@@ -34,3 +34,10 @@ test("screen geometry: pack art is drawn at whole-pixel sizes", () => {
   assert.deepStrictEqual([sg.w, sg.h, sg.footPad], [192, 160, 4]);
   assert.strictEqual(screenGeometry(russian, 3).footPad, 6);
 });
+
+test("Dubu (maltese) uses its Gemini pack too", () => {
+  const spec = PRESETS.find(p => p.id === "maltese").spec;
+  assert.strictEqual(spec.pack, "maltese-gemini");
+  const all = renderAllFrames(spec);
+  for (const f of FRAME_LIST) assert.strictEqual(all.get(f.key).w, 96, f.key);
+});
