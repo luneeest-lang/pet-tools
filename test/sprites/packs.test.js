@@ -5,7 +5,7 @@ const { FRAME_LIST, renderAllFrames } = require("../../src/sprites/frames.js");
 const { geometryOf, screenGeometry } = require("../../src/sprites/geometry.js");
 
 const shiba = PRESETS.find(p => p.id === "shiba").spec;
-const procedural = PRESETS.find(p => !p.spec.pack).spec; // 아직 그림 묶음이 없는 친구(코드로 그림)
+const { pack: _pack, ...procedural } = PRESETS.find(p => p.id === "shiba").spec; // 그림 묶음 없이 코드로 그리는 펫(우리 아이 만들기와 같음)
 
 test("the shiba preset uses the Gemini pack for every frame", () => {
   assert.strictEqual(shiba.pack, "shiba-gemini");
