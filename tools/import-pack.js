@@ -74,7 +74,10 @@ async function processAll({ cfg, sheets }) {
       const n = comp.length, mr = sr / n, mg = sg / n, mb = sb / n;
       // 배경 초록은 초록이 빨강·파랑보다 압도적으로 강하다(눈동자 초록은 차이가 작다).
       // keepInnerGreen:false — 초록 눈이 없는 친구는 몸 안의 초록 얼룩(배경이 번진 자국)을 모두 지운다.
-      if (cfg.keepInnerGreen === false || mg - Math.max(mr, mb) > 80 || n > 2500) for (const k of comp) bg[k] = 1;
+      // innerGreenTop: 눈은 머리에 있으므로, 칸 높이의 이 비율보다 아래에 갇힌 초록(다리 사이 배경)은 지운다.
+      let cyAvg = 0; for (const k of comp) cyAvg += Math.floor(k / cw); cyAvg /= n;
+      const below = cfg.innerGreenTop && cyAvg > ch * cfg.innerGreenTop;
+      if (below || cfg.keepInnerGreen === false || mg - Math.max(mr, mb) > 80 || n > 2500) for (const k of comp) bg[k] = 1;
     }
     const rgba = new Uint8ClampedArray(cw * ch * 4);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
@@ -176,6 +179,11 @@ async function processAll({ cfg, sheets }) {
     if (opts && opts.clipX) {
       const [a, b] = opts.clipX;
       for (let y = 0; y < cell.h; y++) for (let x = 0; x < cell.w; x++) if (x < a || x >= b) cell.rgba[(y * cell.w + x) * 4 + 3] = 0;
+    }
+    // clipY: 칸 안에서 남길 세로 범위(위·아래 칸 그림이 넘어온 경우)
+    if (opts && opts.clipY) {
+      const [a, b] = opts.clipY;
+      for (let y = 0; y < cell.h; y++) if (y < a || y >= b) for (let x = 0; x < cell.w; x++) cell.rgba[(y * cell.w + x) * 4 + 3] = 0;
     }
     if (opts && opts.stripLine) cell = stripLine(cell);
     raw[key] = resample(keepMain(cell), opts && opts.flip, sheets[sheet].sourceScale || cfg.sourceScale);

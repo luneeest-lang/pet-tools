@@ -25,8 +25,8 @@ const PRESETS = [
     spec: {"pack":"blackcat-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#2e2a33","second":null},"eye":"#e8c547"} },
   { id: "white", name: {"ko":"눈송이","en":"Snowy"}, breed: {"ko":"페르시안","en":"Persian"},
     spec: {"pack":"persian-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#f6f3ef","second":null},"eye":"#7fb8e8"} },
-  { id: "mackerel", name: {"ko":"모카","en":"Mocha"}, breed: {"ko":"고등어 태비","en":"Mackerel tabby"},
-    spec: {"species":"cat","ears":"cat","tail":"long","pattern":["muzzle","belly","stripes"],"fluffy":false,"colors":{"main":"#8c8478","second":"#f1ece4"},"eye":"#9bc25a"} },
+  { id: "mackerel", name: {"ko":"모카","en":"Mocha"}, breed: {"ko":"스코티시 폴드","en":"Scottish Fold"},
+    spec: {"pack":"scottishfold-gemini","species":"cat","ears":"cat","tail":"long","pattern":["muzzle","belly","stripes"],"fluffy":false,"colors":{"main":"#8c8478","second":"#f1ece4"},"eye":"#9bc25a"} },
 ];
 
 module.exports = { PRESETS };
