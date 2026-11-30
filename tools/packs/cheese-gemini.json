@@ -23,6 +23,14 @@
         4,
         4
       ]
+    },
+    "s3": {
+      "file": "assets/sprite-src/cheese/sheet3-sad.png",
+      "grid": [
+        2,
+        2
+      ],
+      "sourceScale": 4.66
     }
   },
   "frames": {
@@ -75,12 +83,12 @@
       10
     ],
     "sit:0:sad": [
-      "s1",
-      6
+      "s3",
+      0
     ],
     "sit:1:sad": [
-      "s1",
-      7
+      "s3",
+      1
     ],
     "sleep:0:": [
       "s1",
