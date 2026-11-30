@@ -20,7 +20,7 @@ const PRESETS = [
   { id: "jindo", name: {"ko":"백구","en":"Baekgu"}, breed: {"ko":"진돗개","en":"Jindo"},
     spec: {"pack":"jindo-gemini","species":"dog","ears":"pointy","tail":"curl","pattern":["muzzle","belly"],"fluffy":false,"colors":{"main":"#efe4d2","second":"#fffdf8"},"eye":"#5a3a2e"} },
   { id: "maltipoo", name: {"ko":"또또","en":"Ttotto"}, breed: {"ko":"말티푸","en":"Maltipoo"},
-    spec: {"species":"dog","ears":"floppy","tail":"plume","pattern":[],"fluffy":true,"colors":{"main":"#f3dcc0","second":null},"eye":"#4a2e26"} },
+    spec: {"pack":"maltipoo-gemini","species":"dog","ears":"floppy","tail":"plume","pattern":[],"fluffy":true,"colors":{"main":"#f3dcc0","second":null},"eye":"#4a2e26"} },
   { id: "black", name: {"ko":"밤이","en":"Bami"}, breed: {"ko":"봄베이","en":"Bombay"},
     spec: {"pack":"blackcat-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#2e2a33","second":null},"eye":"#e8c547"} },
   { id: "white", name: {"ko":"눈송이","en":"Snowy"}, breed: {"ko":"페르시안","en":"Persian"},
