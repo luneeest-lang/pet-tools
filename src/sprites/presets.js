@@ -22,7 +22,7 @@ const PRESETS = [
   { id: "black", name: {"ko":"밤이","en":"Bami"},
     spec: {"pack":"blackcat-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#2e2a33","second":null},"eye":"#e8c547"} },
   { id: "white", name: {"ko":"눈송이","en":"Snowy"},
-    spec: {"species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#f6f3ef","second":null},"eye":"#7fb8e8"} },
+    spec: {"pack":"persian-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#f6f3ef","second":null},"eye":"#7fb8e8"} },
   { id: "mackerel", name: {"ko":"모카","en":"Mocha"},
     spec: {"species":"cat","ears":"cat","tail":"long","pattern":["muzzle","belly","stripes"],"fluffy":false,"colors":{"main":"#8c8478","second":"#f1ece4"},"eye":"#9bc25a"} },
 ];
