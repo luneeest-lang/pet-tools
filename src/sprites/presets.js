@@ -16,7 +16,7 @@ const PRESETS = [
   { id: "corgi", name: {"ko":"콩이","en":"Kongi"},
     spec: {"pack":"corgi-gemini","species":"dog","ears":"pointy","tail":"plume","pattern":["muzzle","belly","socks","blaze"],"fluffy":false,"colors":{"main":"#e0974a","second":"#fbf3e6"},"eye":"#7a4a32"} },
   { id: "poodle", name: {"ko":"초코","en":"Choco"},
-    spec: {"species":"dog","ears":"floppy","tail":"plume","pattern":[],"fluffy":true,"colors":{"main":"#b8703f","second":null},"eye":"#4a2e26"} },
+    spec: {"pack":"poodle-gemini","species":"dog","ears":"floppy","tail":"plume","pattern":[],"fluffy":true,"colors":{"main":"#b8703f","second":null},"eye":"#4a2e26"} },
   { id: "jindo", name: {"ko":"백구","en":"Baekgu"},
     spec: {"species":"dog","ears":"pointy","tail":"curl","pattern":["muzzle","belly"],"fluffy":false,"colors":{"main":"#efe4d2","second":"#fffdf8"},"eye":"#5a3a2e"} },
   { id: "black", name: {"ko":"밤이","en":"Bami"},
