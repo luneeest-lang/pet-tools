@@ -23,7 +23,7 @@ async function main() {
 
 // 브라우저 안에서 실행된다.
 async function processAll({ cfg, sheets }) {
-  const { cols, rows, baseRow, sourceScale: s } = cfg;
+  const { cols, rows, baseRow } = cfg;
   // 초록이 빨강·파랑보다 뚜렷하게 강하면 배경(털 가장자리에 섞인 초록 테두리 포함). 털·크림·보라 그림자는 빨강이 초록 이상이다.
   const isBg = (r, g, b) => g - r > 12 && g - b > 12;
 
@@ -70,7 +70,8 @@ async function processAll({ cfg, sheets }) {
   }
 
   // 도트 한 칸(s×s) 안에서 가장 흔한 색으로 다시 찍는다. 발 끝을 baseRow에, 가로 가운데를 cols/2에 맞춘다.
-  function resample(cell, flip) {
+  // s: 원본 그림에서 도트 한 칸의 크기. 칸이 큰 시트(2x2 등)는 sheets.<id>.sourceScale로 따로 정한다.
+  function resample(cell, flip, s) {
     const { w, h, rgba } = cell;
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (rgba[(y * w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -130,7 +131,7 @@ async function processAll({ cfg, sheets }) {
   for (const [key, [sheet, index, opts]] of Object.entries(cfg.frames)) {
     let cell = cutCell(images[sheet], sheets[sheet].grid, index);
     if (opts && opts.stripLine) cell = stripLine(cell);
-    raw[key] = resample(keepMain(cell), opts && opts.flip);
+    raw[key] = resample(keepMain(cell), opts && opts.flip, sheets[sheet].sourceScale || cfg.sourceScale);
   }
 
   // 팔레트: 기준 시트 그림들의 색을 k-평균으로 모은다. 모든 그림을 이 팔레트로 칠해 색을 통일한다.
