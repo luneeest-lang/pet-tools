@@ -6,7 +6,7 @@
 | 두부 (몰티즈) | maltese-gemini | ✅ 완료 | |
 | 까미 (블랙탄) | blacktan-gemini | ✅ 완료 | |
 | 치즈 (코리안 숏헤어) | cheese-gemini | ✅ 완료 | |
-| 턱이 (턱시도) | tuxedo-gemini | 🔄 다시 | 먼치킨(짧은 다리, 턱시도 무늬)으로 1~4단계 다시 |
+| 턱이 (먼치킨, 턱시도 무늬) | munchkin-gemini | ✅ 완료 | |
 | 하늘 (러시안 블루) | russian-gemini | ✅ 완료 | |
 | 콩이 (웰시코기) | corgi-gemini | ✅ 완료 | |
 | 초코 (푸들) | poodle-gemini | ✅ 완료 | |
