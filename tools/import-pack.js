@@ -37,12 +37,49 @@ async function processAll({ cfg, sheets }) {
   function cutCell(im, grid, index) {
     const [gc, gr] = grid, cw = Math.floor(im.w / gc), ch = Math.floor(im.h / gr);
     const cx = (index % gc) * cw, cy = Math.floor(index / gc) * ch;
+    // 배경: 칸 가장자리와 이어진 초록(느슨한 기준) + 어디든 아주 밝은 배경 초록(엄격한 기준).
+    // 그래서 몸 안에 갇힌 초록 눈동자는 지워지지 않고, 꼬리 고리 안쪽 배경은 지워진다.
+    const px = (x, y) => ((cy + y) * im.w + cx + x) * 4;
+    const loose = new Uint8Array(cw * ch), bg = new Uint8Array(cw * ch);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const i = px(x, y), r = im.d[i], g = im.d[i + 1], b = im.d[i + 2];
+      if (isBg(r, g, b)) loose[y * cw + x] = 1;
+      if (g > 170 && g - Math.max(r, b) > 90) bg[y * cw + x] = 1;
+    }
+    const stack = [];
+    for (let x = 0; x < cw; x++) { stack.push(x, (ch - 1) * cw + x); }
+    for (let y = 0; y < ch; y++) { stack.push(y * cw, y * cw + cw - 1); }
+    for (let k = 0; k < cw * ch; k++) bg[k] = 0;
+    const seen = new Uint8Array(cw * ch);
+    while (stack.length) {
+      const k = stack.pop();
+      if (seen[k] || !loose[k]) continue;
+      seen[k] = 1; bg[k] = 1;
+      const x = k % cw, y = (k - x) / cw;
+      if (x > 0) stack.push(k - 1); if (x < cw - 1) stack.push(k + 1);
+      if (y > 0) stack.push(k - cw); if (y < ch - 1) stack.push(k + cw);
+    }
+    // 몸 안쪽에 갇힌 초록 덩어리: 평균 색이 배경처럼 밝은 초록이거나 아주 크면(꼬리 고리 안쪽) 배경,
+    // 어두운 초록의 작은 덩어리(눈동자)는 남긴다.
+    for (let k0 = 0; k0 < cw * ch; k0++) {
+      if (!loose[k0] || seen[k0]) continue;
+      const comp = [k0]; seen[k0] = 1;
+      let sr = 0, sg = 0, sb = 0;
+      for (let n = 0; n < comp.length; n++) {
+        const k = comp[n], x = k % cw, y = (k - x) / cw, i = px(x, y);
+        sr += im.d[i]; sg += im.d[i + 1]; sb += im.d[i + 2];
+        for (const kk of [x > 0 ? k - 1 : -1, x < cw - 1 ? k + 1 : -1, y > 0 ? k - cw : -1, y < ch - 1 ? k + cw : -1])
+          if (kk >= 0 && loose[kk] && !seen[kk]) { seen[kk] = 1; comp.push(kk); }
+      }
+      const n = comp.length, mr = sr / n, mg = sg / n, mb = sb / n;
+      // 배경 초록은 초록이 빨강·파랑보다 압도적으로 강하다(눈동자 초록은 차이가 작다).
+      if (mg - Math.max(mr, mb) > 80 || n > 2500) for (const k of comp) bg[k] = 1;
+    }
     const rgba = new Uint8ClampedArray(cw * ch * 4);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-      const i = ((cy + y) * im.w + cx + x) * 4, o = (y * cw + x) * 4;
-      const r = im.d[i], g = im.d[i + 1], b = im.d[i + 2];
-      if (isBg(r, g, b)) continue;
-      rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = 255;
+      if (bg[y * cw + x]) continue;
+      const i = px(x, y), o = (y * cw + x) * 4;
+      rgba[o] = im.d[i]; rgba[o + 1] = im.d[i + 1]; rgba[o + 2] = im.d[i + 2]; rgba[o + 3] = 255;
     }
     return { w: cw, h: ch, rgba };
   }
@@ -130,13 +167,23 @@ async function processAll({ cfg, sheets }) {
 
   for (const [key, [sheet, index, opts]] of Object.entries(cfg.frames)) {
     let cell = cutCell(images[sheet], sheets[sheet].grid, index);
+    // clipX: 칸 안에서 남길 가로 범위(옆 칸 그림이 붙어 넘어온 경우 잘라낸다)
+    if (opts && opts.clipX) {
+      const [a, b] = opts.clipX;
+      for (let y = 0; y < cell.h; y++) for (let x = 0; x < cell.w; x++) if (x < a || x >= b) cell.rgba[(y * cell.w + x) * 4 + 3] = 0;
+    }
     if (opts && opts.stripLine) cell = stripLine(cell);
     raw[key] = resample(keepMain(cell), opts && opts.flip, sheets[sheet].sourceScale || cfg.sourceScale);
   }
 
   // 팔레트: 기준 시트 그림들의 색을 k-평균으로 모은다. 모든 그림을 이 팔레트로 칠해 색을 통일한다.
   const sample = [];
-  for (const [key, [sheet]] of Object.entries(cfg.frames)) if (cfg.paletteFrom.includes(sheet)) for (const c of raw[key]) if (c) sample.push(c);
+  // 눈·볼처럼 작지만 채도가 높은 색이 털색에 묻히지 않게, 채도 높은 색은 가중치를 준다(cfg.vividWeight).
+  const vivid = cfg.vividWeight || 1;
+  for (const [key, [sheet]] of Object.entries(cfg.frames)) if (cfg.paletteFrom.includes(sheet)) for (const c of raw[key]) if (c) {
+    sample.push(c);
+    if (vivid > 1 && Math.max(...c) - Math.min(...c) > 60) for (let i = 1; i < vivid; i++) sample.push(c);
+  }
   const k = cfg.paletteSize;
   const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
   sample.sort((a, b) => lum(a) - lum(b));

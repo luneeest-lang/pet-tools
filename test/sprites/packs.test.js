@@ -5,7 +5,7 @@ const { FRAME_LIST, renderAllFrames } = require("../../src/sprites/frames.js");
 const { geometryOf, screenGeometry } = require("../../src/sprites/geometry.js");
 
 const shiba = PRESETS.find(p => p.id === "shiba").spec;
-const russian = PRESETS.find(p => p.id === "russian").spec;
+const procedural = PRESETS.find(p => !p.spec.pack).spec; // 아직 그림 묶음이 없는 친구(코드로 그림)
 
 test("the shiba preset uses the Gemini pack for every frame", () => {
   assert.strictEqual(shiba.pack, "shiba-gemini");
@@ -20,7 +20,7 @@ test("the shiba preset uses the Gemini pack for every frame", () => {
 });
 
 test("geometry: procedural pets keep 48x40, pack pets use the pack's grid", () => {
-  assert.deepStrictEqual(geometryOf(russian), { cols: 48, rows: 40, baseRow: 38, halfW: 22, hangDrop: 17, edgeIn: 8, hopOut: 30 });
+  assert.deepStrictEqual(geometryOf(procedural), { cols: 48, rows: 40, baseRow: 38, halfW: 22, hangDrop: 17, edgeIn: 8, hopOut: 30 });
   const g = geometryOf(shiba);
   assert.deepStrictEqual([g.cols, g.rows, g.baseRow], [96, 80, 78]);
   assert.ok(g.halfW > 20 && g.halfW < 48, `halfW ${g.halfW}`);
@@ -28,11 +28,11 @@ test("geometry: procedural pets keep 48x40, pack pets use the pack's grid", () =
 });
 
 test("screen geometry: pack art is drawn at whole-pixel sizes", () => {
-  assert.strictEqual(screenGeometry(russian, 3).px, 3);
+  assert.strictEqual(screenGeometry(procedural, 3).px, 3);
   assert.deepStrictEqual([2, 3, 4].map(s => screenGeometry(shiba, s).px), [1, 2, 3]);
   const sg = screenGeometry(shiba, 3);
   assert.deepStrictEqual([sg.w, sg.h, sg.footPad], [192, 160, 4]);
-  assert.strictEqual(screenGeometry(russian, 3).footPad, 6);
+  assert.strictEqual(screenGeometry(procedural, 3).footPad, 6);
 });
 
 test("Dubu (maltese) uses its Gemini pack too", () => {

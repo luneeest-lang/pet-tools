@@ -4,7 +4,7 @@
   "rows": 80,
   "baseRow": 78,
   "sourceScale": 3.2,
-  "paletteSize": 28,
+  "paletteSize": 36,
   "paletteFrom": [
     "s1",
     "s2"
@@ -176,5 +176,6 @@
       "s1",
       11
     ]
-  }
+  },
+  "vividWeight": 12
 }
