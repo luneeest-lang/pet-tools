@@ -73,7 +73,8 @@ async function processAll({ cfg, sheets }) {
       }
       const n = comp.length, mr = sr / n, mg = sg / n, mb = sb / n;
       // 배경 초록은 초록이 빨강·파랑보다 압도적으로 강하다(눈동자 초록은 차이가 작다).
-      if (mg - Math.max(mr, mb) > 80 || n > 2500) for (const k of comp) bg[k] = 1;
+      // keepInnerGreen:false — 초록 눈이 없는 친구는 몸 안의 초록 얼룩(배경이 번진 자국)을 모두 지운다.
+      if (cfg.keepInnerGreen === false || mg - Math.max(mr, mb) > 80 || n > 2500) for (const k of comp) bg[k] = 1;
     }
     const rgba = new Uint8ClampedArray(cw * ch * 4);
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {

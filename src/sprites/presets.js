@@ -20,7 +20,7 @@ const PRESETS = [
   { id: "jindo", name: {"ko":"백구","en":"Baekgu"},
     spec: {"pack":"jindo-gemini","species":"dog","ears":"pointy","tail":"curl","pattern":["muzzle","belly"],"fluffy":false,"colors":{"main":"#efe4d2","second":"#fffdf8"},"eye":"#5a3a2e"} },
   { id: "black", name: {"ko":"밤이","en":"Bami"},
-    spec: {"species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#2e2a33","second":null},"eye":"#e8c547"} },
+    spec: {"pack":"blackcat-gemini","species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#2e2a33","second":null},"eye":"#e8c547"} },
   { id: "white", name: {"ko":"눈송이","en":"Snowy"},
     spec: {"species":"cat","ears":"cat","tail":"long","pattern":[],"fluffy":false,"colors":{"main":"#f6f3ef","second":null},"eye":"#7fb8e8"} },
   { id: "mackerel", name: {"ko":"모카","en":"Mocha"},
