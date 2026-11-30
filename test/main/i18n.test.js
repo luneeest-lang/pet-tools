@@ -16,11 +16,11 @@ test("every string exists in Korean and English with the same variables", () => 
 const handlers = new Proxy({}, { get: (_o, k) => () => k });
 const labels = tpl => tpl.filter(i => i.type !== "separator").map(i => i.label);
 
-test("the menu offers feeding, summoning, hiding, settings, diagnostics and quit", () => {
+test("the menu offers feeding, summoning, hiding, adopting, settings, diagnostics and quit", () => {
   const ko = labels(buildMenuTemplate({ hidden: false, debug: false }, "ko", handlers));
-  assert.deepStrictEqual(ko, ["밥 주기", "펫 불러오기", "잠시 숨기기", "설정", "진단 모드 켜기", "종료"]);
+  assert.deepStrictEqual(ko, ["밥 주기", "펫 불러오기", "잠시 숨기기", "새 친구 입양하기", "설정", "진단 모드 켜기", "종료"]);
   const en = labels(buildMenuTemplate({ hidden: false, debug: false }, "en", handlers));
-  assert.deepStrictEqual(en, ["Feed", "Call pet", "Hide for now", "Settings", "Turn on diagnostics", "Quit"]);
+  assert.deepStrictEqual(en, ["Feed", "Call pet", "Hide for now", "Adopt a new friend", "Settings", "Turn on diagnostics", "Quit"]);
 });
 
 test("a hidden pet shows 'show again', and log export appears only in diagnostics mode", () => {

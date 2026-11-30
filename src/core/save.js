@@ -22,6 +22,22 @@ function adoptPreset(presetId, now, lang) {
   };
 }
 
+// 입양 창에서 고른 친구를 데려온다. 같은 친구를 전에 입양했으면 그 아이(친밀도 그대로)를 다시 데려오고,
+// 처음이면 새로 입양한다. 이름을 주면 바꾼다. 데려온 아이가 함께 지내는 펫이 된다.
+function adoptInto(data, presetId, name, now, lang) {
+  if (!PRESETS.some(p => p.id === presetId)) return null;
+  let pet = data.pets.find(p => p.origin === "adopted" && p.presetId === presetId);
+  if (!pet) {
+    pet = adoptPreset(presetId, now, lang);
+    while (data.pets.some(p => p.id === pet.id)) pet.id += "x";
+    data.pets.push(pet);
+  }
+  const clean = typeof name === "string" ? name.trim().slice(0, 20) : "";
+  if (clean) pet.name = clean;
+  data.activePetIds = [pet.id];
+  return pet;
+}
+
 function defaultSave(now, lang) {
   const pet = adoptPreset("shiba", now, lang);
   return { version: 1, activePetIds: [pet.id], pets: [pet], settings: { ...DEFAULT_SETTINGS, language: lang } };
@@ -66,7 +82,7 @@ function migrate(raw, now, lang) {
 }
 
 function loadSave(file, now, lang) {
-  if (!fs.existsSync(file)) return { data: defaultSave(now, lang), recovered: false };
+  if (!fs.existsSync(file)) return { data: defaultSave(now, lang), recovered: false, fresh: true };
   let raw = null;
   try {
     raw = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -85,4 +101,4 @@ function writeSave(file, data) {
   fs.renameSync(tmp, file);
 }
 
-module.exports = { defaultSave, adoptPreset, migrate, loadSave, writeSave, DEFAULT_SETTINGS };
+module.exports = { defaultSave, adoptPreset, adoptInto, migrate, loadSave, writeSave, DEFAULT_SETTINGS };

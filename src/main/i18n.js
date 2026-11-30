@@ -14,7 +14,13 @@ const STRINGS = {
     "settings.title": "설정", "settings.size": "크기", "settings.size2": "작게 (2배)", "settings.size3": "보통 (3배)", "settings.size4": "크게 (4배)",
     "settings.startup": "Windows를 켤 때 자동으로 실행", "settings.language": "언어", "settings.close": "닫기",
     "settings.behavior": "행동", "settings.perch": "열린 창 위에 올라가기", "settings.hideFullscreen": "게임·영상을 전체 화면으로 볼 때 숨기기",
-    "tray.tooltip": "{name} 지내는 중"
+    "tray.tooltip": "{name} 지내는 중",
+    "bubble.hello": "안녕! 나는 {name}, 잘 부탁해!",
+    "menu.adopt": "새 친구 입양하기",
+    "adopt.title": "새 친구 입양하기", "adopt.intro": "함께 지낼 친구를 골라 주세요. 트레이 메뉴에서 언제든 바꿀 수 있어요.",
+    "adopt.all": "전체", "adopt.dogs": "강아지", "adopt.cats": "고양이", "adopt.random": "랜덤으로 만나기",
+    "adopt.name": "이름", "adopt.adopt": "입양하기", "adopt.bring": "다시 데려오기", "adopt.current": "함께 지내는 중",
+    "adopt.owned": "우리 집 친구", "adopt.livingWith": "지금 함께"
   },
   en: {
     "bubble.feed": "Yum, tasty!",
@@ -30,7 +36,13 @@ const STRINGS = {
     "settings.title": "Settings", "settings.size": "Size", "settings.size2": "Small (2x)", "settings.size3": "Normal (3x)", "settings.size4": "Large (4x)",
     "settings.startup": "Start automatically with Windows", "settings.language": "Language", "settings.close": "Close",
     "settings.behavior": "Behavior", "settings.perch": "Climb onto open windows", "settings.hideFullscreen": "Hide while a game or video is fullscreen",
-    "tray.tooltip": "{name} is hanging out"
+    "tray.tooltip": "{name} is hanging out",
+    "bubble.hello": "Hi! I'm {name}. Nice to meet you!",
+    "menu.adopt": "Adopt a new friend",
+    "adopt.title": "Adopt a new friend", "adopt.intro": "Pick a friend to live on your desktop. You can switch any time from the tray menu.",
+    "adopt.all": "All", "adopt.dogs": "Dogs", "adopt.cats": "Cats", "adopt.random": "Meet someone at random",
+    "adopt.name": "Name", "adopt.adopt": "Adopt", "adopt.bring": "Bring back", "adopt.current": "Living with you",
+    "adopt.owned": "Adopted before", "adopt.livingWith": "With you now"
   }
 };
 

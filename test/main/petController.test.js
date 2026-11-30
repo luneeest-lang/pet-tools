@@ -348,3 +348,21 @@ test("a window piece narrower than the pet does not make it flip back and forth"
   const flips = log.frames.slice(from).reduce((n, f, i, a) => n + (i > 0 && a[i - 1].flip !== f.flip ? 1 : 0), 0);
   assert.ok(flips <= 2, `flips ${flips}`);
 });
+
+test("adopting a friend swaps the pet, drops it in from above and keeps drawing known frames", () => {
+  const { c, log, run } = setup();
+  run(0.5);
+  const before = c.getPet();
+  const pet = c.adopt("cheese", "노랑이", "ko");
+  assert.strictEqual(c.getPet(), pet);
+  assert.notStrictEqual(pet, before);
+  assert.strictEqual(pet.name, "노랑이");
+  assert.strictEqual(c.getSave().activePetIds[0], pet.id);
+  assert.strictEqual(c.getBody().state, "air");
+  assert.ok(log.bubbles.some(b => b.kind === "hello"));
+  log.frames.length = 0;
+  run(3);
+  for (const f of log.frames) assert.ok(KEYS.has(f.key), f.key);
+  assert.strictEqual(c.getBody().state, "ground");
+  assert.strictEqual(c.adopt("dragon", "", "ko"), null);
+});

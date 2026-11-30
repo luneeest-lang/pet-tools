@@ -8,6 +8,9 @@ const { createPetWindow } = require("./petWindow.js");
 const { bubbleText, STRINGS } = require("./i18n.js");
 const { createTray } = require("./tray.js");
 const { openSettings } = require("./settingsWindow.js");
+const { openAdopt } = require("./adoptWindow.js");
+const { catalog } = require("./adoptCatalog.js");
+const { nativeImage } = require("electron");
 const diag = require("./diagnostics.js");
 const { hitTest } = require("./hitTest.js");
 const { listWindows, refreshWindow, foregroundHwnd, status: win32Status } = require("./win32/windows.js");
@@ -136,6 +139,7 @@ function start() {
     summon: () => { if (state.hidden) toggleHidden(); state.controller.summon(); diag.log("summon"); },
     toggleHidden,
     settings: () => openSettings(),
+    adopt: () => openAdopt(),
     toggleDebug: () => { state.debug = !state.debug; state.win.webContents.send("pet:debug", state.debug); diag.log("debug", state.debug); },
     exportLog: () => {
       const file = diag.exportLog(app.getPath("desktop"), { version: app.getVersion(), os: process.getSystemVersion(), win32: win32Status(), displays: displaysNow(), body: state.controller.getBody(), floors: state.controller.getFloors() });
@@ -169,6 +173,29 @@ function start() {
     return settings;
   });
   ipcMain.on("settings:close", e => BrowserWindow.fromWebContents(e.sender)?.close());
+
+  ipcMain.handle("adopt:get", () => {
+    const table = STRINGS[state.lang];
+    const text = {};
+    for (const k of Object.keys(table)) if (k.startsWith("adopt.")) text[k.slice(6)] = table[k];
+    const items = catalog(state.controller.getSave(), state.lang).map(({ strip, ...it }) => ({
+      ...it, w: strip.w, h: strip.h,
+      image: nativeImage.createFromBitmap(strip.buf, { width: strip.width, height: strip.height }).toDataURL()
+    }));
+    return { text, items };
+  });
+  ipcMain.handle("adopt:choose", (e, { presetId, name } = {}) => {
+    const pet = state.controller.adopt(String(presetId || ""), typeof name === "string" ? name : "", state.lang);
+    if (!pet) return false;
+    diag.log("adopt", { presetId });
+    if (state.hidden) toggleHidden();
+    sendFrames();
+    state.tray.refresh(pet.spec, pet.name);
+    save();
+    BrowserWindow.fromWebContents(e.sender)?.close();
+    return true;
+  });
+  ipcMain.on("adopt:close", e => BrowserWindow.fromWebContents(e.sender)?.close());
   applyStartup(state.controller.getSave().settings);
 
   const refresh = () => { diag.log("displays", displaysNow()); state.controller.setDisplays(displaysNow()); };
@@ -214,8 +241,10 @@ app.whenReady().then(() => {
   const lang = app.getLocale().startsWith("ko") ? "ko" : "en";
   const loaded = loadSave(state.file, Date.now(), lang);
   state.data = loaded.data;
-  diag.log("start", { recovered: loaded.recovered, lang, version: app.getVersion() });
+  diag.log("start", { recovered: loaded.recovered, fresh: !!loaded.fresh, lang, version: app.getVersion() });
   try { start(); } catch (e) { diag.log("start-failed", e.stack || String(e)); throw e; }
+  // 처음 실행하면 함께 지낼 친구부터 고르게 한다(그동안 보리가 기다린다).
+  if (loaded.fresh) openAdopt();
 });
 
 app.on("before-quit", () => { if (state.controller) save(); });

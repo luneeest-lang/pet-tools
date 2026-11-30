@@ -103,3 +103,37 @@ test("an adopted Bori from before the Gemini art switches to the new art", () =>
   const m = migrate(JSON.parse(JSON.stringify(s)), NOW, "ko");
   assert.strictEqual(m.pets[0].spec.pack, "shiba-gemini");
 });
+
+const { adoptInto } = require("../../src/core/save.js");
+
+test("adopting a new friend adds it and makes it the active pet", () => {
+  const s = defaultSave(NOW, "ko");
+  const pet = adoptInto(s, "corgi", "", NOW + 1000, "ko");
+  assert.strictEqual(pet.name, "콩이");
+  assert.strictEqual(s.pets.length, 2);
+  assert.deepStrictEqual(s.activePetIds, [pet.id]);
+  assert.notStrictEqual(pet.id, s.pets[0].id);
+});
+
+test("adopting the same friend again brings back the same pet with its bond, renamed if asked", () => {
+  const s = defaultSave(NOW, "ko");
+  const first = adoptInto(s, "corgi", "", NOW, "ko");
+  first.affinity.points = 42;
+  adoptInto(s, "shiba", "", NOW, "ko");
+  const back = adoptInto(s, "corgi", "  콩콩이  ", NOW, "ko");
+  assert.strictEqual(back, first);
+  assert.strictEqual(back.affinity.points, 42);
+  assert.strictEqual(back.name, "콩콩이");
+  assert.strictEqual(s.pets.length, 2);
+});
+
+test("adopting an unknown friend changes nothing", () => {
+  const s = defaultSave(NOW, "ko");
+  assert.strictEqual(adoptInto(s, "dragon", "", NOW, "ko"), null);
+  assert.strictEqual(s.pets.length, 1);
+});
+
+test("a missing save file is reported as a first run", () => {
+  const file = path.join(tmp(), "save.json");
+  assert.strictEqual(loadSave(file, NOW, "en").fresh, true);
+});
