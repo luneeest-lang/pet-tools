@@ -12,6 +12,8 @@
   body { margin: 0; background: var(--bg); color: var(--fg); font: 14px "Malgun Gothic", "Segoe UI", sans-serif; display: flex; flex-direction: column; }
   header { padding: 16px 20px 8px; }
   h1 { font-size: 19px; margin: 0 0 4px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .link { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--accent); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
   header p { margin: 0; color: var(--muted); }
   .tabs { display: flex; gap: 6px; padding: 8px 20px; }
   .tabs button { font: inherit; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
@@ -42,7 +44,7 @@
 </style>
 </head>
 <body>
-<header><h1 id="title"></h1><p id="intro"></p></header>
+<header><div class="head"><div><h1 id="title"></h1><p id="intro"></p></div><button type="button" class="link" id="toCreate"></button></div></header>
 <div class="tabs" role="toolbar">
   <button type="button" data-filter="all" aria-pressed="true" id="tabAll"></button>
   <button type="button" data-filter="dog" aria-pressed="false" id="tabDogs"></button>

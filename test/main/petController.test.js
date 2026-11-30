@@ -366,3 +366,21 @@ test("adopting a friend swaps the pet, drops it in from above and keeps drawing 
   assert.strictEqual(c.getBody().state, "ground");
   assert.strictEqual(c.adopt("dragon", "", "ko"), null);
 });
+
+test("making a custom pet swaps to it, and re-styling it keeps it in place", () => {
+  const { c, log, run } = setup();
+  run(0.5);
+  const pet = c.createCustom({ species: "cat", ears: "floppy", colors: { main: "#555566" } }, "얼룩이", "ko");
+  assert.strictEqual(pet.origin, "custom");
+  assert.strictEqual(c.getPet(), pet);
+  run(3);
+  const where = c.getBody();
+  assert.strictEqual(c.editActive({ species: "cat", colors: { main: "#eeeeee" } }, "흰둥이"), pet);
+  assert.strictEqual(pet.name, "흰둥이");
+  assert.deepStrictEqual(c.getBody(), where);
+  log.frames.length = 0;
+  run(1);
+  for (const f of log.frames) assert.ok(KEYS.has(f.key), f.key);
+  c.adopt("shiba", "", "ko");
+  assert.strictEqual(c.editActive({ species: "dog" }, "x"), null);
+});

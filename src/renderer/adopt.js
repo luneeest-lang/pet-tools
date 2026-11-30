@@ -5,6 +5,8 @@
   document.title = text.title;
   $("title").textContent = text.title; $("intro").textContent = text.intro;
   $("tabAll").textContent = text.all; $("tabDogs").textContent = text.dogs; $("tabCats").textContent = text.cats;
+  $("toCreate").textContent = text.toCreate + " →";
+  $("toCreate").addEventListener("click", () => window.adoptApi.toCreate());
   $("random").textContent = text.random; $("nameLabel").textContent = text.name;
 
   // 그림 띠를 불러 둔다.

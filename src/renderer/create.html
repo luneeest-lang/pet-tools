@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<title>Make my pet</title>
+<style>
+  :root { --bg: #f4f6fb; --card: #ffffff; --fg: #1c2030; --muted: #5b6176; --line: #dadeea; --accent: #2f66d8; --accent-fg: #fff; --stage: #e9eef8; --drop: #eef2fb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15171e; --card: #1f222c; --fg: #e8eaf3; --muted: #9ba1b6; --line: #2e3242; --accent: #7ea3ff; --accent-fg: #0d1430; --stage: #262a36; --drop: #1b1e27; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px "Malgun Gothic", "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+  header { padding: 16px 20px 6px; }
+  h1 { font-size: 19px; margin: 0; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 10px 20px 0; }
+  .photo { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .drop { flex: 1; min-height: 0; border: 2px dashed var(--line); border-radius: 12px; background: var(--drop); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .drop.over { border-color: var(--accent); }
+  .drop .empty { text-align: center; color: var(--muted); padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .drop canvas { max-width: 100%; max-height: 100%; cursor: crosshair; display: none; }
+  .drop.has canvas { display: block; }
+  .drop.has .empty { display: none; }
+  .ring { position: absolute; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #000; pointer-events: none; display: none; transform: translate(-50%, -50%); }
+  .note { color: var(--muted); font-size: 12px; margin: 0; }
+  .side { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
+  .stage { height: 140px; border-radius: 10px; background: var(--stage); position: relative; overflow: hidden; flex: none; }
+  .stage canvas { position: absolute; bottom: 6px; image-rendering: pixelated; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin: 0; padding: 8px 12px 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  legend { color: var(--muted); font-size: 12px; padding: 0 4px; }
+  label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sw { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); }
+  .sw button { width: 44px; height: 32px; border-radius: 8px; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+  .sw button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .sw input[type=color] { width: 44px; height: 20px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .sw .none { font: inherit; font-size: 11px; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
+  select, input[type=text] { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  footer { border-top: 1px solid var(--line); background: var(--card); padding: 12px 20px; display: flex; gap: 12px; align-items: center; justify-content: flex-end; margin-top: 10px; }
+  .btn { font: inherit; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 700; }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1></header>
+<main>
+  <section class="photo">
+    <div class="drop" id="drop">
+      <div class="empty"><span id="photoHint"></span><button type="button" class="btn" id="choose"></button></div>
+      <canvas id="photo"></canvas>
+      <div class="ring" id="ring"></div>
+    </div>
+    <p class="note" id="pickHint"></p>
+    <p class="note" id="privacy"></p>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+  <section class="side">
+    <div class="stage" id="stage"><canvas id="big"></canvas></div>
+    <fieldset><legend id="speciesLabel"></legend>
+      <label><input type="radio" name="species" value="dog"><span id="dogLabel"></span></label>
+      <label><input type="radio" name="species" value="cat"><span id="catLabel"></span></label>
+    </fieldset>
+    <fieldset><legend id="colorsLabel"></legend>
+      <div class="swatches">
+        <div class="sw"><button type="button" data-target="main" id="swMain"></button><input type="color" id="cMain"><span id="mainLabel"></span></div>
+        <div class="sw"><button type="button" data-target="second" id="swSecond"></button><input type="color" id="cSecond"><span id="secondLabel"></span><button type="button" class="none" id="noSecond"></button></div>
+        <div class="sw"><button type="button" data-target="eye" id="swEye"></button><input type="color" id="cEye"><span id="eyeLabel"></span></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <label><span id="earsLabel"></span><select id="ears"></select></label>
+      <label><span id="tailLabel"></span><select id="tail"></select></label>
+      <label><input type="checkbox" id="fluffy"><span id="fluffyLabel"></span></label>
+    </fieldset>
+    <fieldset id="patterns"><legend id="patternLabel"></legend></fieldset>
+    <fieldset><label><span id="nameLabel"></span><input type="text" id="name" maxlength="20"></label></fieldset>
+  </section>
+</main>
+<footer><button type="button" class="btn" id="cancel"></button><button type="button" class="btn primary" id="send"></button></footer>
+<script src="create.js"></script>
+</body>
+</html>

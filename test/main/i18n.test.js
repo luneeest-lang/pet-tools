@@ -18,9 +18,9 @@ const labels = tpl => tpl.filter(i => i.type !== "separator").map(i => i.label);
 
 test("the menu offers feeding, summoning, hiding, adopting, settings, diagnostics and quit", () => {
   const ko = labels(buildMenuTemplate({ hidden: false, debug: false }, "ko", handlers));
-  assert.deepStrictEqual(ko, ["밥 주기", "펫 불러오기", "잠시 숨기기", "새 친구 입양하기", "설정", "진단 모드 켜기", "종료"]);
+  assert.deepStrictEqual(ko, ["밥 주기", "펫 불러오기", "잠시 숨기기", "새 친구 입양하기", "우리 아이 만들기", "설정", "진단 모드 켜기", "종료"]);
   const en = labels(buildMenuTemplate({ hidden: false, debug: false }, "en", handlers));
-  assert.deepStrictEqual(en, ["Feed", "Call pet", "Hide for now", "Adopt a new friend", "Settings", "Turn on diagnostics", "Quit"]);
+  assert.deepStrictEqual(en, ["Feed", "Call pet", "Hide for now", "Adopt a new friend", "Make my pet", "Settings", "Turn on diagnostics", "Quit"]);
 });
 
 test("a hidden pet shows 'show again', and log export appears only in diagnostics mode", () => {
@@ -51,4 +51,9 @@ test("the hover info fits the pet window: name on its own line, short lines", ()
     assert.ok(lines.length >= 2);
     for (const l of lines) assert.ok(l.length <= 22, `${lang}: "${l}" (${l.length})`);
   }
+});
+
+test("restyle appears only when the pet was made by hand", () => {
+  assert.ok(!labels(buildMenuTemplate({ hidden: false, debug: false, custom: false }, "ko", handlers)).includes("다시 꾸미기"));
+  assert.ok(labels(buildMenuTemplate({ hidden: false, debug: false, custom: true }, "ko", handlers)).includes("다시 꾸미기"));
 });

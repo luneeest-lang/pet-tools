@@ -1,7 +1,7 @@
 // 펫 한 마리의 시뮬레이션: 상태 수치, 행동, 물리, 입력, 그림 키 고르기.
 // Electron에 의존하지 않는다. 창 이동·그림·말풍선은 콜백으로만 내보낸다.
 const { decay, feed, pat, isSad } = require("../core/stats.js");
-const { adoptInto } = require("../core/save.js");
+const { adoptInto, createCustom, editCustom } = require("../core/save.js");
 const { addCare } = require("../core/affinity.js");
 const { createBrain } = require("../core/brain.js");
 const { groundFloors } = require("../core/floors.js");
@@ -316,6 +316,26 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
     emit();
   }
 
+  // 함께 지내는 펫을 바꾼다. 새 펫은 지금 펫이 있던 자리 위에서 내려와 인사한다.
+  function switchTo(next) {
+    if (!next) return null;
+    if (next !== pet) {
+      next.stats = decay(next.stats, clock, { running: false });
+      pet = next;
+      happyUntil = -1; lastPatAt = null; pointer = null; hoverSince = null;
+      pending = null; edgeX = null; climbTo = null; pendingTrick = null; bigFall = false; stayUntil = Infinity;
+      lastKey = null; lastWin = null;
+      const here = floorOf(body.floorId) || floors.find(fl => fl.kind === "ground") || floors[0];
+      const ground = here.kind === "ground" ? here : (floors.find(fl => fl.kind === "ground" && fl.displayId === here.displayId) || floors[0]);
+      const x = Math.min(Math.max(body.x, ground.x1 + halfW()), ground.x2 - halfW());
+      body = { x, y: ground.y - 200, vx: 0, vy: 0, state: "air", floorId: null };
+      setMode("fall", Infinity);
+      bubble({ kind: "hello", name: pet.name });
+    }
+    emit();
+    return pet;
+  }
+
   return {
     tick,
     feed() {
@@ -391,26 +411,24 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
     setScale(s) { scale = s; data.settings.scale = s; lastWin = null; emit(); },
     // 입양 창에서 친구를 고르면 함께 지내는 펫을 바꾼다. 새 친구는 지금 펫이 있던 자리 위에서 내려온다.
     adopt(presetId, name, lang) {
-      const next = adoptInto(data, presetId, name, clock, lang);
-      if (!next) return null;
-      if (next !== pet) {
-        next.stats = decay(next.stats, clock, { running: false });
-        pet = next;
-        happyUntil = -1; lastPatAt = null; pointer = null; hoverSince = null;
-        pending = null; edgeX = null; climbTo = null; pendingTrick = null; bigFall = false; stayUntil = Infinity;
-        lastKey = null; lastWin = null;
-        const here = floorOf(body.floorId) || floors.find(fl => fl.kind === "ground") || floors[0];
-        const ground = here.kind === "ground" ? here : (floors.find(fl => fl.kind === "ground" && fl.displayId === here.displayId) || floors[0]);
-        const x = Math.min(Math.max(body.x, ground.x1 + halfW()), ground.x2 - halfW());
-        body = { x, y: ground.y - 200, vx: 0, vy: 0, state: "air", floorId: null };
-        setMode("fall", Infinity);
-        bubble({ kind: "hello", name: pet.name });
-      }
+      return switchTo(adoptInto(data, presetId, name, clock, lang));
+    },
+    // 우리 아이 만들기: 새로 만든 펫으로 바꾼다.
+    createCustom(spec, name, lang) {
+      return switchTo(createCustom(data, spec, name, clock, lang));
+    },
+    // 다시 꾸미기: 지금 펫(직접 만든 펫)의 생김새만 바꾼다. 자리는 그대로다.
+    editActive(spec, name) {
+      const r = editCustom(pet, spec, name);
+      if (!r) return null;
+      lastKey = null; lastWin = null;
+      happyUntil = t + HAPPY_SECONDS;
       emit();
       return pet;
     },
     summon() {
       const f = floors.find(fl => fl.kind === "ground") || floors[0];
+
       body = { x: (f.x1 + f.x2) / 2, y: f.y - 200, vx: 0, vy: 0, state: "air", floorId: null };
       setMode("fall", Infinity);
     },

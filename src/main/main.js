@@ -9,7 +9,9 @@ const { bubbleText, STRINGS } = require("./i18n.js");
 const { createTray } = require("./tray.js");
 const { openSettings } = require("./settingsWindow.js");
 const { openAdopt } = require("./adoptWindow.js");
-const { catalog } = require("./adoptCatalog.js");
+const { catalog, strip, CATALOG_KEYS } = require("./adoptCatalog.js");
+const { openCreate } = require("./createWindow.js");
+const { cleanSpec, DEFAULTS, EARS, TAILS, PATTERNS } = require("../core/custom.js");
 const { nativeImage } = require("electron");
 const diag = require("./diagnostics.js");
 const { hitTest } = require("./hitTest.js");
@@ -140,6 +142,8 @@ function start() {
     toggleHidden,
     settings: () => openSettings(),
     adopt: () => openAdopt(),
+    create: () => openCreate("new"),
+    restyle: () => openCreate("restyle"),
     toggleDebug: () => { state.debug = !state.debug; state.win.webContents.send("pet:debug", state.debug); diag.log("debug", state.debug); },
     exportLog: () => {
       const file = diag.exportLog(app.getPath("desktop"), { version: app.getVersion(), os: process.getSystemVersion(), win32: win32Status(), displays: displaysNow(), body: state.controller.getBody(), floors: state.controller.getFloors() });
@@ -148,7 +152,7 @@ function start() {
     quit: () => app.quit()
   };
   const pet = state.controller.getPet();
-  state.tray = createTray({ spec: pet.spec, name: pet.name, lang: () => state.lang, getState: () => ({ hidden: state.hidden, debug: state.debug }), handlers });
+  state.tray = createTray({ spec: pet.spec, name: pet.name, lang: () => state.lang, getState: () => ({ hidden: state.hidden, debug: state.debug, custom: state.controller.getPet().origin === "custom" }), handlers });
 
   ipcMain.handle("settings:get", () => {
     const settings = state.controller.getSave().settings;
@@ -196,6 +200,40 @@ function start() {
     return true;
   });
   ipcMain.on("adopt:close", e => BrowserWindow.fromWebContents(e.sender)?.close());
+  ipcMain.on("adopt:toCreate", e => { BrowserWindow.fromWebContents(e.sender)?.close(); openCreate("new"); });
+
+  // 우리 아이 만들기
+  const stripImage = spec => {
+    const s = strip(renderAllFrames(spec), CATALOG_KEYS);
+    return { keys: CATALOG_KEYS, w: s.w, h: s.h, image: nativeImage.createFromBitmap(s.buf, { width: s.width, height: s.height }).toDataURL() };
+  };
+  ipcMain.handle("create:get", (_e, mode) => {
+    const table = STRINGS[state.lang];
+    const text = {};
+    for (const k of Object.keys(table)) if (k.startsWith("create.")) text[k.slice(7)] = table[k];
+    const pet = state.controller.getPet();
+    const restyle = mode === "restyle" && pet.origin === "custom";
+    return {
+      text, mode: restyle ? "restyle" : "new",
+      options: { ears: EARS, tails: TAILS, patterns: PATTERNS, defaults: DEFAULTS },
+      spec: restyle ? cleanSpec(pet.spec) : cleanSpec(DEFAULTS.dog),
+      name: restyle ? pet.name : ""
+    };
+  });
+  ipcMain.handle("create:preview", (_e, spec) => stripImage(cleanSpec(spec)));
+  ipcMain.handle("create:save", (e, { mode, spec, name } = {}) => {
+    const c = state.controller;
+    const pet = mode === "restyle" ? c.editActive(spec, name) : c.createCustom(spec, name, state.lang);
+    if (!pet) return false;
+    diag.log("create", { mode, species: pet.spec.species });
+    if (state.hidden) toggleHidden();
+    sendFrames();
+    state.tray.refresh(pet.spec, pet.name);
+    save();
+    BrowserWindow.fromWebContents(e.sender)?.close();
+    return true;
+  });
+  ipcMain.on("create:close", e => BrowserWindow.fromWebContents(e.sender)?.close());
   applyStartup(state.controller.getSave().settings);
 
   const refresh = () => { diag.log("displays", displaysNow()); state.controller.setDisplays(displaysNow()); };

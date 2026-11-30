@@ -8,6 +8,8 @@ function buildMenuTemplate(state, lang, h) {
     { label: t(state.hidden ? "menu.show" : "menu.hide", lang), click: h.toggleHidden },
     { type: "separator" },
     { label: t("menu.adopt", lang), click: h.adopt },
+    { label: t("menu.create", lang), click: h.create },
+    ...(state.custom ? [{ label: t("menu.restyle", lang), click: h.restyle }] : []),
     { label: t("menu.settings", lang), click: h.settings },
     { label: t(state.debug ? "menu.debugOff" : "menu.debugOn", lang), click: h.toggleDebug }
   ];

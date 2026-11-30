@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { PRESETS } = require("../sprites/presets.js");
 const { newAffinity } = require("./affinity.js");
+const { cleanSpec, cleanName } = require("./custom.js");
 
 const DEFAULT_SETTINGS = { scale: 3, perchOnWindows: true, hideOnFullscreen: true, launchAtStartup: true };
 
@@ -35,6 +36,33 @@ function adoptInto(data, presetId, name, now, lang) {
   const clean = typeof name === "string" ? name.trim().slice(0, 20) : "";
   if (clean) pet.name = clean;
   data.activePetIds = [pet.id];
+  return pet;
+}
+
+// 우리 아이 만들기: 새 펫을 만들어 함께 지내는 펫으로 삼는다.
+function createCustom(data, spec, name, now, lang) {
+  const pet = {
+    id: `p${now.toString(36)}`,
+    name: cleanName(name, lang === "ko" ? "우리 아이" : "My pet"),
+    createdAt: new Date(now).toISOString(),
+    origin: "custom",
+    spec: cleanSpec(spec),
+    stats: { full: 70, mood: 65, updatedAt: now },
+    affinity: newAffinity(),
+    accessories: [],
+    position: null
+  };
+  while (data.pets.some(p => p.id === pet.id)) pet.id += "x";
+  data.pets.push(pet);
+  data.activePetIds = [pet.id];
+  return pet;
+}
+
+// 다시 꾸미기: 직접 만든 펫의 생김새와 이름만 바꾼다(친밀도·상태는 그대로).
+function editCustom(pet, spec, name) {
+  if (!pet || pet.origin !== "custom") return null;
+  pet.spec = cleanSpec(spec);
+  pet.name = cleanName(name, pet.name);
   return pet;
 }
 
@@ -101,4 +129,4 @@ function writeSave(file, data) {
   fs.renameSync(tmp, file);
 }
 
-module.exports = { defaultSave, adoptPreset, adoptInto, migrate, loadSave, writeSave, DEFAULT_SETTINGS };
+module.exports = { defaultSave, adoptPreset, adoptInto, createCustom, editCustom, migrate, loadSave, writeSave, DEFAULT_SETTINGS };
