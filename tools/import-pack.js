@@ -134,9 +134,10 @@ async function processAll({ cfg, sheets }) {
         c[0]++; c[1] += rgba[i]; c[2] += rgba[i + 1]; c[3] += rgba[i + 2];
         counts.set(key, c);
       }
-      // darkEdge: 가는 외곽선이 도트 격자와 어긋나 점선처럼 끊기는 그림은, 칸의 1/4 이상이 외곽선이면 외곽선 색으로 찍는다.
+      // darkEdge: 가는 외곽선이 도트 격자와 어긋나 점선처럼 끊기는 그림은, 몸 가장자리 칸(배경이 섞인 칸)의 1/4 이상이 외곽선이면 외곽선 색으로 찍는다.
+      // 몸 안쪽(눈 등)에는 쓰지 않는다. 눈 속 하이라이트가 지워지기 때문이다.
       const out_i = gy * cols + (flip ? cols - 1 - gx : gx);
-      if (cfg.darkEdge && dn >= total * 0.25 && opaque >= total * 0.3) { out[out_i] = [dsum[0] / dn, dsum[1] / dn, dsum[2] / dn]; continue; }
+      if (cfg.darkEdge && opaque < total && dn >= total * 0.25 && opaque >= total * 0.3) { out[out_i] = [dsum[0] / dn, dsum[1] / dn, dsum[2] / dn]; continue; }
       if (opaque < total * 0.5) continue;
       let best = null; for (const c of counts.values()) if (!best || c[0] > best[0]) best = c;
       out[out_i] = [best[1] / best[0], best[2] / best[0], best[3] / best[0]];
