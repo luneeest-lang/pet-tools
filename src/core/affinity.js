@@ -1,5 +1,5 @@
 // 친밀도: 돌볼수록 쌓이고 줄지 않는다. 문턱을 넘으면 새 동작이 열린다.
-const UNLOCKS = [{ at: 30, id: "stretch" }, { at: 80, id: "roll" }, { at: 150, id: "chase" }];
+const UNLOCKS = [{ at: 15, id: "stretch" }, { at: 40, id: "roll" }, { at: 80, id: "chase" }];
 const FEED_POINTS = 3, PAT_POINTS = 2, PAT_CAP_PER_MIN = 6, DAILY_BONUS = 5;
 
 function newAffinity() {

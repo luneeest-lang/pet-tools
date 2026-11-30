@@ -5,17 +5,17 @@ const { decay, feed, pat, isSad } = require("../../src/core/stats.js");
 const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const at = (full, mood, updatedAt = 0) => ({ full, mood, updatedAt });
 
-test("while running, fullness drops 4 and mood 3 every 10 minutes", () => {
+test("while running, fullness drops 3 and mood 2 every 10 minutes", () => {
   const s = decay(at(70, 70), 10 * MIN, { running: true, sleeping: false });
-  assert.strictEqual(s.full, 66);
-  assert.strictEqual(s.mood, 67);
+  assert.strictEqual(s.full, 67);
+  assert.strictEqual(s.mood, 68);
   assert.strictEqual(s.updatedAt, 10 * MIN);
 });
 
 test("mood does not drop while sleeping", () => {
   const s = decay(at(70, 70), 10 * MIN, { running: true, sleeping: true });
   assert.strictEqual(s.mood, 70);
-  assert.strictEqual(s.full, 66);
+  assert.strictEqual(s.full, 67);
 });
 
 test("time spent closed never pulls stats below 40", () => {

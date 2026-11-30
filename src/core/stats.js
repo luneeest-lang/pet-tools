@@ -1,5 +1,5 @@
 // 배부름·기분 (0~100). 시간은 ms.
-const FULL_PER_10MIN = 4, MOOD_PER_10MIN = 3;
+const FULL_PER_10MIN = 3, MOOD_PER_10MIN = 2;
 const OFFLINE_FLOOR = 40, SAD_BELOW = 30, PAT_COOLDOWN = 3000;
 
 const clamp = v => Math.min(100, Math.max(0, v));

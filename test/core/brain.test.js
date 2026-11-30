@@ -16,17 +16,17 @@ const near = (a, b) => Math.abs((a || 0) - b) <= 0.02;
 
 test("daytime choices follow the starting odds", () => {
   const { counts } = sample(DAY);
-  assert.ok(near(counts.walk, 0.5), `walk ${counts.walk}`);
-  assert.ok(near(counts.sit, 0.25), `sit ${counts.sit}`);
+  assert.ok(near(counts.walk, 0.52), `walk ${counts.walk}`);
+  assert.ok(near(counts.sit, 0.28), `sit ${counts.sit}`);
   assert.ok(near(counts.yawn, 0.08), `yawn ${counts.yawn}`);
-  assert.ok(near(counts.sleep, 0.10), `sleep ${counts.sleep}`);
-  assert.ok(near(counts.trick, 0.07), `trick ${counts.trick}`);
+  assert.ok(near(counts.sleep, 0.06), `sleep ${counts.sleep}`);
+  assert.ok(near(counts.trick, 0.06), `trick ${counts.trick}`);
 });
 
 test("without unlocked moves there are no tricks and sitting takes their share", () => {
   const { counts } = sample({ ...DAY, unlocked: [] });
   assert.strictEqual(counts.trick, undefined);
-  assert.ok(near(counts.sit, 0.32), `sit ${counts.sit}`);
+  assert.ok(near(counts.sit, 0.34), `sit ${counts.sit}`);
 });
 
 test("tricks name an unlocked move", () => {
@@ -40,12 +40,12 @@ test("at night the pet sleeps at least twice as often", () => {
   assert.ok(sample({ ...DAY, hour: 3 }).counts.sleep >= day * 2);
 });
 
-test("a sad pet walks less than a quarter of the time", () => {
-  assert.ok(sample({ ...DAY, sad: true }).counts.walk < 0.25);
+test("a sad pet walks less than when happy", () => {
+  assert.ok(sample({ ...DAY, sad: true }).counts.walk < 0.35);
 });
 
 test("durations stay in their ranges", () => {
-  const ranges = { walk: [3, 7], sit: [2.5, 5.5], yawn: [1.8, 1.8], sleep: [6, 12], trick: [2, 2] };
+  const ranges = { walk: [3, 7], sit: [2.5, 5.5], yawn: [1.8, 1.8], sleep: [5, 9], trick: [2, 2] };
   for (const p of sample(DAY).picks) {
     const [lo, hi] = ranges[p.state];
     assert.ok(p.duration >= lo && p.duration <= hi, `${p.state} ${p.duration}`);

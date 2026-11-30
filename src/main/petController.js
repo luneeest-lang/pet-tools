@@ -241,7 +241,8 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
     if (mode === "trick" && TRICK_FRAMES[variant]) return `${variant}:${Math.floor(t * TRICK_FPS[variant]) % TRICK_FRAMES[variant]}:`;
     const f = Math.floor(t * 3) % 2;
     if (t < happyUntil) return `sit:${f}:happy`;
-    if (isSad(pet.stats)) return `sit:${f}:sad`;
+    // 시무룩해도 앉아 있는 시간의 1/3 정도만 시무룩한 얼굴을 한다(늘 슬퍼 보이지 않게).
+    if (isSad(pet.stats) && Math.floor(t / 4) % 3 === 0) return `sit:${f}:sad`;
     if (t % 3.6 < 0.16) return "sit:0:blink";
     return `sit:${f}:`;
   }

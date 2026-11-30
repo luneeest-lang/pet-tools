@@ -1,6 +1,6 @@
 // 다음 행동 고르기. 먹기·집히기·떨어지기·착지는 사용자 입력과 물리가 정하므로 여기서 고르지 않는다.
-const DAY_ODDS = { walk: 0.5, sit: 0.25, yawn: 0.08, sleep: 0.10, trick: 0.07 };
-const SAD_ODDS = { walk: 0.2, sit: 0.45, sleep: 0.3, yawn: 0.05 };
+const DAY_ODDS = { walk: 0.52, sit: 0.28, yawn: 0.08, sleep: 0.06, trick: 0.06 };
+const SAD_ODDS = { walk: 0.3, sit: 0.5, sleep: 0.15, yawn: 0.05 };
 const NIGHT_SLEEP_FACTOR = 3;
 const TRICK_SECONDS = 2;
 
@@ -26,7 +26,7 @@ function createBrain(rng = Math.random) {
         case "walk": return { state, duration: between(3, 7) };
         case "sit": return { state, duration: between(2.5, 5.5) };
         case "yawn": return { state, duration: 1.8 };
-        case "sleep": return { state, duration: isNight(ctx.hour) ? between(20, 40) : between(6, 12) };
+        case "sleep": return { state, duration: isNight(ctx.hour) ? between(20, 40) : between(5, 9) };
         default: return { state: "trick", duration: TRICK_SECONDS, variant: ctx.unlocked[Math.floor(rng() * ctx.unlocked.length)] };
       }
     }
