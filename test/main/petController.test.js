@@ -384,3 +384,21 @@ test("making a custom pet swaps to it, and re-styling it keeps it in place", () 
   c.adopt("shiba", "", "ko");
   assert.strictEqual(c.editActive({ species: "dog" }, "x"), null);
 });
+
+test("walking eases in, and the legs move with the distance walked", () => {
+  const { c, log, run } = setup({ rng: () => 0.1 });
+  run(0.2);
+  let guard = 0;
+  while (c.getMode() !== "walk" && guard++ < 600) run(0.1);
+  assert.strictEqual(c.getMode(), "walk");
+  const x0 = c.getBody().x;
+  run(0.1);
+  const early = Math.abs(c.getBody().x - x0);
+  run(0.5);
+  const x1 = c.getBody().x;
+  run(0.1);
+  const later = Math.abs(c.getBody().x - x1);
+  assert.ok(early < later, `early ${early} later ${later}`);
+  const keys = log.frames.slice(-40).map(f => f.key).filter(k => k.startsWith("walk:"));
+  assert.ok(new Set(keys).size >= 3, keys.join(" "));
+});

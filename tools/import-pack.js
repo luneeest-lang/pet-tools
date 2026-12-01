@@ -15,6 +15,8 @@ async function main() {
   const sheets = {};
   for (const [id, s] of Object.entries(cfg.sheets)) sheets[id] = { ...s, url: "data:image/png;base64," + fs.readFileSync(path.join(root, s.file)).toString("base64") };
   const pack = await page.evaluate(processAll, { cfg, sheets });
+  if (pack.shifts && Object.keys(pack.shifts).length) console.log("  aligned:", JSON.stringify(pack.shifts));
+  delete pack.shifts;
   await browser.close();
   const out = path.join(root, "src", "sprites", "packs", cfg.id + ".json");
   fs.writeFileSync(out, JSON.stringify(pack));
@@ -190,6 +192,35 @@ async function processAll({ cfg, sheets }) {
     raw[key] = resample(keepMain(cell), opts && opts.flip, sheets[sheet].sourceScale || cfg.sourceScale);
   }
 
+  // 같은 동작의 그림들(걷기 6장, 앉기·눈 깜빡임·웃기 등)은 각자 가운데에 맞추면 다리·꼬리 때문에 몸이 좌우로 흔들린다.
+  // 머리·몸통(위쪽 60%)이 첫 그림과 가장 많이 겹치도록 가로로 옮겨 맞춘다.
+  const shifts = {};
+  function alignGroup(prefix, refKey) {
+    const ref = raw[refKey];
+    if (!ref) return;
+    const top = Math.floor(rows * 0.6);
+    for (const key of Object.keys(raw)) {
+      if (!key.startsWith(prefix) || key === refKey) continue;
+      const fr = raw[key];
+      let best = 0, bestScore = -Infinity;
+      for (let dx = -8; dx <= 8; dx++) {
+        let score = 0;
+        for (let y = 0; y < top; y++) for (let x = 0; x < cols; x++) {
+          const sx = x - dx;
+          const a = !!ref[y * cols + x], b = sx >= 0 && sx < cols && !!fr[y * cols + sx];
+          score += a && b ? 1 : a !== b ? -1 : 0;
+        }
+        if (score > bestScore || (score === bestScore && Math.abs(dx) < Math.abs(best))) { bestScore = score; best = dx; }
+      }
+      if (!best) continue;
+      shifts[key] = best;
+      const out = new Array(cols * rows).fill(null);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const sx = x - best; if (sx >= 0 && sx < cols) out[y * cols + x] = fr[y * cols + sx]; }
+      raw[key] = out;
+    }
+  }
+  if (cfg.align !== false) { alignGroup("walk:", "walk:0:"); alignGroup("sit:", "sit:0:"); alignGroup("sleep:", "sleep:0:"); alignGroup("held:", "held:0:"); }
+
   // 팔레트: 기준 시트 그림들의 색을 k-평균으로 모은다. 모든 그림을 이 팔레트로 칠해 색을 통일한다.
   const sample = [];
   // 눈·볼처럼 작지만 채도가 높은 색이 털색에 묻히지 않게, 채도 높은 색은 가중치를 준다(cfg.vividWeight).
@@ -214,7 +245,7 @@ async function processAll({ cfg, sheets }) {
   const digits = "0123456789abcdefghijklmnopqrstuvwxyz";
   const frames = {};
   for (const [key, px] of Object.entries(raw)) frames[key] = px.map(c => (c ? digits[nearest(c)] : ".")).join("");
-  return { id: cfg.id, cols, rows, baseRow, palette, frames };
+  return { id: cfg.id, cols, rows, baseRow, palette, frames, shifts };
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

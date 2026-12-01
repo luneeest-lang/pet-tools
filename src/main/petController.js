@@ -11,6 +11,8 @@ const { jumpVelocity } = require("../core/jump.js");
 const { floorBelow } = require("../core/floors.js");
 
 const WALK_SPEED = 40;            // px/s (크기 3배 기준)
+const WALK_EASE = 0.35;           // 걷기 시작·멈출 때 속도가 붙고 줄어드는 시간(초)
+const STEP_FRAMES = 6, STEP_FPS = 9; // 걷기 그림 6장을 최고 속도일 때 초당 9장으로 넘긴다
 const CLICK_MOVE = 6, CLICK_MS = 400;
 const LAND_SECONDS = 0.15, EAT_SECONDS = 3.2, HAPPY_SECONDS = 2.6;
 const HOVER_SECONDS = 0.6;
@@ -48,7 +50,7 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
   const rebuildFloors = () => { floors = groundFloors(screens).concat(perch ? windowFloors(wins, screens) : []); };
   rebuildFloors();
   let clock = now, lastTickAt = now, t = 0;
-  let mode = "sit", until = 0, variant = null, dir = 1;
+  let mode = "sit", until = 0, variant = null, dir = 1, modeAt = 0, stride = 0;
   let happyUntil = -1, lastPatAt = null;
   let pointer = null;             // { downAt, x0, y0, dx, dy, held }
   let hoverSince = null, hoverShown = false;
@@ -72,7 +74,7 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
   const halfW = () => geo().halfWpx;
   const bubble = b => onBubble && onBubble(b);
 
-  function setMode(m, seconds, v = null) { mode = m; until = t + seconds; variant = v; }
+  function setMode(m, seconds, v = null) { if (m !== mode) modeAt = t; mode = m; until = t + seconds; variant = v; }
 
   function pickNext() {
     const next = brain.next({ sad: isSad(pet.stats), hour: new Date(clock).getHours(), unlocked: pet.affinity.unlocked, onWindow: !!windowIdOf(body.floorId) });
@@ -82,7 +84,7 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
       if (target) return startJump(target, JUMP_UP_APEX);
     }
     setMode(next.state, next.duration, next.variant || null);
-    if (next.state === "walk" && rng() < 0.35) dir = -dir;
+    if (next.state === "walk" && rng() < 0.35) { dir = -dir; modeAt = t; }
   }
 
   const displayOf = floor => screens.find(d => d.id === (floor && floor.displayId)) || screens[0];
@@ -178,10 +180,23 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
     return false;
   }
 
+  // 걷는 속도: 걷기 시작하면 천천히 속도가 붙고, 멈추기 직전에는 느려진다.
+  function walkSpeed() {
+    const full = WALK_SPEED * (scale / 3);
+    if (mode === "toEdge") return full * Math.min(1, 0.3 + (t - modeAt) / WALK_EASE);
+    const k = Math.min(1, (t - modeAt) / WALK_EASE, (until - t) / WALK_EASE);
+    return full * Math.max(0.15, k);
+  }
+
+  function walkFrame() {
+    const step = WALK_SPEED * (scale / 3) / STEP_FPS;
+    return `walk:${Math.floor(stride / step) % STEP_FRAMES}:`;
+  }
+
   function walk(dt) {
     const floor = floors.find(f => f.id === body.floorId);
     if (!floor) return;
-    let x = body.x + dir * WALK_SPEED * (scale / 3) * dt;
+    let x = body.x + dir * walkSpeed() * dt;
     const lo = floor.x1 + halfW(), hi = floor.x2 - halfW();
     // 펫보다 좁은 조각 위에서는 걷지 않고 가운데 앉는다(좌우로 떨지 않게).
     if (lo > hi && !floors.some(f => f !== floor && Math.abs(f.y - floor.y) <= 2 && (Math.abs(f.x1 - floor.x2) <= 1 || Math.abs(f.x2 - floor.x1) <= 1))) {
@@ -196,7 +211,8 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
       if ((dir > 0 && x > floor.x2) || (dir < 0 && x < floor.x1)) body = { ...body, floorId: next.id, y: next.y };
     } else if (x > hi || x < lo) {
       x = Math.min(Math.max(x, Math.min(lo, hi)), Math.max(lo, hi));
-      dir = -dir;
+      dir = -dir; modeAt = t; // 돌아서면 다시 천천히 출발한다
+
     }
     body = { ...body, x };
   }
@@ -233,9 +249,9 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
     }
     if (mode === "crouch") return "crouch:0:";
     if (mode === "lookdown") return "lookdown:0:";
-    if (mode === "toEdge") return `walk:${Math.floor(t * 9) % 6}:`;
+    if (mode === "toEdge") return walkFrame();
     if (mode === "land") return "land:0:";
-    if (mode === "walk") return `walk:${Math.floor(t * 9) % 6}:`;
+    if (mode === "walk") return walkFrame();
     if (mode === "sleep") return `sleep:${Math.floor(t * 0.9) % 2}:`;
     if (mode === "yawn") return "sit:0:yawn";
     if (mode === "eat") return Math.floor(t * 4) % 2 === 0 ? "sit:0:happy" : "sit:0:";
@@ -291,13 +307,16 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
           }
         }
       } else {
+        const x0 = body.x;
         if (mode === "walk") walk(dt);
         if (mode === "toEdge") {
-          const x = body.x + dir * WALK_SPEED * (scale / 3) * dt;
+          const x = body.x + dir * walkSpeed() * dt;
           const reached = dir > 0 ? x >= edgeX : x <= edgeX;
           body = { ...body, x: reached ? edgeX : x };
           if (reached) setMode("lookdown", LOOKDOWN_SECONDS);
         }
+        // 다리는 실제로 움직인 거리만큼 넘긴다(발이 바닥에서 미끄러져 보이지 않게).
+        stride += Math.abs(body.x - x0);
         // 내려가던 중에 쓰다듬기·밥·잠 등으로 끊겼으면, 잠시 뒤 다시 내려가도록 시간표를 되살린다.
         if (stayUntil === Infinity && !DESCENT_MODES.includes(mode) && floorOf(body.floorId)?.kind === "window") {
           stayUntil = t + 10; pending = null; edgeX = null;
