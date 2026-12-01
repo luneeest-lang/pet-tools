@@ -6,7 +6,9 @@ const STRINGS = {
     "bubble.sleeping": "쿨쿨... 자는 중이에요",
     "bubble.woke": "잘 잤다!",
     "bubble.unlock": "새 동작: {move}",
-    "bubble.info": "{name}\n배부름 {full} · 기분 {mood}\n친밀도 {affinity}",
+    "bubble.info": "{name}\n배부름 {full} · 기분 {mood}\n{hearts} {bond} {affinity}",
+    "bubble.bond": "이제 우리는 {bond}!",
+    "bond.new": "새 친구", "bond.friend": "친구", "bond.good": "좋은 친구", "bond.best": "단짝", "bond.soul": "소울메이트", "bond.family": "가족",
     "move.stretch": "기지개", "move.roll": "뒹굴기", "move.chase": "꼬리 잡기",
     "menu.feed": "밥 주기", "menu.summon": "펫 불러오기", "menu.hide": "잠시 숨기기", "menu.show": "다시 보이기",
     "menu.settings": "설정", "menu.debugOn": "진단 모드 켜기", "menu.debugOff": "진단 모드 끄기",
@@ -40,7 +42,9 @@ const STRINGS = {
     "bubble.sleeping": "Zzz... sleeping",
     "bubble.woke": "What a nap!",
     "bubble.unlock": "New move: {move}",
-    "bubble.info": "{name}\nFull {full} · Mood {mood}\nBond {affinity}",
+    "bubble.info": "{name}\nFull {full} · Mood {mood}\n{hearts} {bond} {affinity}",
+    "bubble.bond": "We're {bond} now!",
+    "bond.new": "New friend", "bond.friend": "Friend", "bond.good": "Good friend", "bond.best": "Best friend", "bond.soul": "Soulmates", "bond.family": "Family",
     "move.stretch": "Stretch", "move.roll": "Roll over", "move.chase": "Tail chase",
     "menu.feed": "Feed", "menu.summon": "Call pet", "menu.hide": "Hide for now", "menu.show": "Show again",
     "menu.settings": "Settings", "menu.debugOn": "Turn on diagnostics", "menu.debugOff": "Turn off diagnostics",
@@ -78,6 +82,12 @@ function t(key, lang, vars = {}) {
 
 function bubbleText(b, lang) {
   if (b.kind === "unlock") return t("bubble.unlock", lang, { move: t(`move.${b.move}`, lang) });
+  if (b.kind === "bond") return t("bubble.bond", lang, { bond: t(`bond.${b.level}`, lang) });
+  if (b.kind === "info") {
+    const { BOND_LEVELS, bondLevel } = require("../core/affinity.js");
+    const lv = bondLevel(b.affinity || 0), filled = Math.min(5, lv);
+    return t("bubble.info", lang, { ...b, hearts: "♥".repeat(filled) + "♡".repeat(5 - filled), bond: t(`bond.${BOND_LEVELS[lv].id}`, lang) });
+  }
   return t(`bubble.${b.kind}`, lang, b);
 }
 

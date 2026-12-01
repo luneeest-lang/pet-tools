@@ -47,3 +47,17 @@ test("no daily bonus when the date goes backwards", () => {
   assert.strictEqual(r.aff.points, 8);
   assert.strictEqual(r.aff.lastCareDay, "2026-11-26");
 });
+
+const { bondLevel, BOND_LEVELS } = require("../../src/core/affinity.js");
+
+test("bond levels keep going after the last unlock", () => {
+  assert.deepStrictEqual(BOND_LEVELS.map(l => l.at), [0, 15, 40, 80, 150, 300]);
+  assert.deepStrictEqual([0, 14, 15, 79, 80, 149, 150, 299, 300, 5000].map(bondLevel), [0, 0, 1, 2, 3, 3, 4, 4, 5, 5]);
+});
+
+test("crossing a bond level is reported once", () => {
+  const start = { ...newAffinity(), points: 148, unlocked: ["stretch", "roll", "chase"], lastCareDay: "2026-11-26" };
+  const r = addCare(start, "feed", 0, "2026-11-26");
+  assert.strictEqual(r.levelUp, "soul");
+  assert.strictEqual(addCare(r.aff, "feed", 1000, "2026-11-26").levelUp, null);
+});

@@ -57,3 +57,10 @@ test("restyle appears only when the pet was made by hand", () => {
   assert.ok(!labels(buildMenuTemplate({ hidden: false, debug: false, custom: false }, "ko", handlers)).includes("다시 꾸미기"));
   assert.ok(labels(buildMenuTemplate({ hidden: false, debug: false, custom: true }, "ko", handlers)).includes("다시 꾸미기"));
 });
+
+test("hover info shows hearts and the bond name", () => {
+  const { bubbleText } = require("../../src/main/i18n.js");
+  assert.strictEqual(bubbleText({ kind: "info", name: "보리", full: 70, mood: 60, affinity: 85 }, "ko").split("\n")[2], "♥♥♥♡♡ 단짝 85");
+  assert.strictEqual(bubbleText({ kind: "info", name: "Bori", full: 70, mood: 60, affinity: 400 }, "en").split("\n")[2], "♥♥♥♥♥ Family 400");
+  assert.strictEqual(bubbleText({ kind: "bond", level: "soul" }, "ko"), "이제 우리는 소울메이트!");
+});

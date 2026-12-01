@@ -172,6 +172,8 @@ function createPetController({ save, displays, now, rng = Math.random, onFrame, 
     const r = addCare(pet.affinity, kind, clock, localDay(clock));
     pet.affinity = r.aff;
     for (const id of r.newlyUnlocked) bubble({ kind: "unlock", move: id });
+    // 새 동작이 없는 단계(소울메이트, 가족)에 오르면 하트와 함께 알려 준다.
+    if (r.levelUp && !r.newlyUnlocked.length) bubble({ kind: "bond", level: r.levelUp, hearts: 5 });
     if (!r.newlyUnlocked.length) return false;
     // 새 동작은 땅이나 창 위에 서서 쉬는 중일 때만 바로 보여 준다. 매달림·점프 중이면 내려선 뒤에.
     const id = r.newlyUnlocked[r.newlyUnlocked.length - 1];
