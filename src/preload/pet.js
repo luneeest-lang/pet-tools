@@ -1,6 +1,6 @@
 // 렌더러와 메인 사이 통로. 허용한 채널만 연다.
 const { contextBridge, ipcRenderer } = require("electron");
-const FROM_MAIN = ["pet:frames", "pet:show", "pet:bubble", "pet:scale", "pet:debug"];
+const FROM_MAIN = ["pet:frames", "pet:show", "pet:bubble", "pet:scale", "pet:debug", "pet:lang"];
 const TO_MAIN = ["pet:pointer", "pet:context", "pet:ready"];
 
 contextBridge.exposeInMainWorld("pet", {

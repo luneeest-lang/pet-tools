@@ -5,6 +5,7 @@
   const mode = new URLSearchParams(location.search).get("mode") || "new";
   const init = await window.createApi.get(mode);
   const { text, bases } = init;
+  document.documentElement.lang = init.lang || "en";
   let spec = { base: init.spec.base, colors: { main: init.spec.colors.main || null, second: init.spec.colors.second || null } };
   const title = init.mode === "restyle" ? text.restyleTitle : text.title;
   document.title = title; $("title").textContent = title;

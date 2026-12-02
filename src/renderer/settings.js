@@ -1,7 +1,8 @@
 (async () => {
   const $ = id => document.getElementById(id);
   async function render() {
-    const { settings, text } = await window.settingsApi.get();
+    const { settings, text, lang } = await window.settingsApi.get();
+    document.documentElement.lang = lang || "en";
     document.title = text.title;
     $("title").textContent = text.title; $("sizeLabel").textContent = text.size;
     $("s2").textContent = text.size2; $("s3").textContent = text.size3; $("s4").textContent = text.size4;

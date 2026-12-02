@@ -1,7 +1,8 @@
 // 입양 창: 친구들이 제자리에서 꼬리를 흔들고 눈을 깜빡인다. 고른 친구는 아래 무대에서 걸어 다닌다.
 (async () => {
   const $ = id => document.getElementById(id);
-  const { text, items } = await window.adoptApi.get();
+  const { text, items, lang } = await window.adoptApi.get();
+  document.documentElement.lang = lang || "en";
   document.title = text.title;
   $("title").textContent = text.title; $("intro").textContent = text.intro;
   $("tabAll").textContent = text.all; $("tabDogs").textContent = text.dogs; $("tabCats").textContent = text.cats;

@@ -32,7 +32,7 @@ test("a hidden pet shows 'show again', and log export appears only in diagnostic
 });
 
 test("no menu item is a placeholder for later", () => {
-  for (const lang of ["ko", "en"]) for (const l of labels(buildMenuTemplate({ hidden: false, debug: true }, lang, handlers)))
+  for (const lang of ["ko", "en", "ja", "zh"]) for (const l of labels(buildMenuTemplate({ hidden: false, debug: true }, lang, handlers)))
     assert.ok(!/준비 중|coming soon|soon/i.test(l), l);
 });
 
@@ -44,7 +44,7 @@ test("the two new settings have Korean and English labels", () => {
 
 test("the hover info fits the pet window: name on its own line, short lines", () => {
   const { bubbleText } = require("../../src/main/i18n.js");
-  for (const lang of ["ko", "en"]) {
+  for (const lang of ["ko", "en", "ja", "zh"]) {
     const text = bubbleText({ kind: "info", name: "Bori", full: 100, mood: 100, affinity: 150 }, lang);
     const lines = text.split("\n");
     assert.strictEqual(lines[0], "Bori");
@@ -63,4 +63,24 @@ test("hover info shows hearts and the bond name", () => {
   assert.strictEqual(bubbleText({ kind: "info", name: "보리", full: 70, mood: 60, affinity: 85 }, "ko").split("\n")[2], "♥♥♥♡♡ 단짝 85");
   assert.strictEqual(bubbleText({ kind: "info", name: "Bori", full: 70, mood: 60, affinity: 400 }, "en").split("\n")[2], "♥♥♥♥♥ Family 400");
   assert.strictEqual(bubbleText({ kind: "bond", level: "soul" }, "ko"), "이제 우리는 소울메이트!");
+});
+
+test("Japanese and Chinese have every string, with the same placeholders", () => {
+  const { STRINGS, LANGS } = require("../../src/main/i18n.js");
+  const vars = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  assert.deepStrictEqual(LANGS, ["ko", "en", "ja", "zh"]);
+  for (const lang of ["ja", "zh"]) for (const k of Object.keys(STRINGS.en)) {
+    assert.ok(STRINGS[lang][k], `${lang} ${k}`);
+    assert.strictEqual(vars(STRINGS[lang][k]), vars(STRINGS.en[k]), `${lang} ${k}`);
+  }
+});
+
+test("the app language follows Windows", () => {
+  const { langFromLocale } = require("../../src/main/i18n.js");
+  assert.deepStrictEqual(["ko", "ja-JP", "zh-CN", "zh-TW", "en-US", "de"].map(langFromLocale), ["ko", "ja", "zh", "zh", "en", "en"]);
+});
+
+test("every friend has a Japanese and Chinese breed name", () => {
+  const { PRESETS } = require("../../src/sprites/presets.js");
+  for (const p of PRESETS) assert.ok(p.breed.ja && p.breed.zh && p.name.ja, p.id);
 });

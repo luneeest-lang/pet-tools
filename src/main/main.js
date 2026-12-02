@@ -5,7 +5,7 @@ const { loadSave, writeSave } = require("../core/save.js");
 const { renderAllFrames } = require("../sprites/frames.js");
 const { createPetController, petWindowSize } = require("./petController.js");
 const { createPetWindow } = require("./petWindow.js");
-const { bubbleText, STRINGS } = require("./i18n.js");
+const { bubbleText, STRINGS, LANGS, langFromLocale } = require("./i18n.js");
 const { createTray } = require("./tray.js");
 const { openSettings } = require("./settingsWindow.js");
 const { openAdopt } = require("./adoptWindow.js");
@@ -113,7 +113,7 @@ function applyStartup(settings) {
 }
 
 function start() {
-  state.lang = (state.data.settings.language) || (app.getLocale().startsWith("ko") ? "ko" : "en");
+  state.lang = LANGS.includes(state.data.settings.language) ? state.data.settings.language : langFromLocale(app.getLocale());
   const firstPet = state.data.pets.find(p => p.id === state.data.activePetIds[0]) || state.data.pets[0];
   state.win = createPetWindow(petWindowSize(firstPet.spec, state.data.settings.scale));
   state.controller = createPetController({
@@ -127,7 +127,7 @@ function start() {
     onBubble: b => { diag.log("bubble", b.kind); state.win.webContents.send("pet:bubble", { ...b, text: bubbleText(b, state.lang) }); }
   });
 
-  ipcMain.on("pet:ready", () => sendFrames());
+  ipcMain.on("pet:ready", () => { sendFrames(); state.win.webContents.send("pet:lang", state.lang); });
   ipcMain.on("pet:pointer", (_e, p) => {
     if (state.debug && p.type !== "move") diag.log("pointer", p);
     state.pointerDown = p.type !== "up";
@@ -160,7 +160,7 @@ function start() {
     const table = STRINGS[state.lang];
     const text = {};
     for (const k of ["title", "size", "size2", "size3", "size4", "startup", "language", "close", "behavior", "perch", "hideFullscreen"]) text[k] = table["settings." + k];
-    return { settings, text };
+    return { settings, text, lang: state.lang };
   });
   ipcMain.handle("settings:set", (_e, patch) => {
     const settings = state.controller.getSave().settings;
@@ -172,7 +172,7 @@ function start() {
     if (typeof patch.launchAtStartup === "boolean") { settings.launchAtStartup = patch.launchAtStartup; applyStartup(settings); }
     if (typeof patch.perchOnWindows === "boolean") state.controller.setPerch(patch.perchOnWindows);
     if (typeof patch.hideOnFullscreen === "boolean") settings.hideOnFullscreen = patch.hideOnFullscreen;
-    if (patch.language === "ko" || patch.language === "en") { settings.language = patch.language; state.lang = patch.language; }
+    if (LANGS.includes(patch.language)) { settings.language = patch.language; state.lang = patch.language; state.win.webContents.send("pet:lang", state.lang); }
     diag.log("settings", patch);
     save();
     return settings;
@@ -187,7 +187,7 @@ function start() {
       ...it, w: strip.w, h: strip.h,
       image: nativeImage.createFromBitmap(strip.buf, { width: strip.width, height: strip.height }).toDataURL()
     }));
-    return { text, items };
+    return { text, items, lang: state.lang };
   });
   ipcMain.handle("adopt:choose", (e, { presetId, name } = {}) => {
     const pet = state.controller.adopt(String(presetId || ""), typeof name === "string" ? name : "", state.lang);
@@ -225,7 +225,7 @@ function start() {
     if (restyle && pet.spec.base) spec = { base: pet.spec.base, colors: pet.spec.recolor || {} };
     else if (restyle) spec = { base: DEFAULT_BASE[pet.spec.species] || "shiba", colors: { main: pet.spec.colors?.main, second: pet.spec.colors?.second } };
     else spec = { base: DEFAULT_BASE.dog, colors: {} };
-    return { text, mode: restyle ? "restyle" : "new", bases, spec, name: restyle ? pet.name : "" };
+    return { text, lang: state.lang, mode: restyle ? "restyle" : "new", bases, spec, name: restyle ? pet.name : "" };
   });
   ipcMain.handle("create:preview", (_e, spec) => stripImage(cleanSpec(spec)));
   ipcMain.handle("create:save", (e, { mode, spec, name } = {}) => {
@@ -283,7 +283,7 @@ function start() {
 
 app.whenReady().then(() => {
   state.file = path.join(app.getPath("userData"), "save.json");
-  const lang = app.getLocale().startsWith("ko") ? "ko" : "en";
+  const lang = langFromLocale(app.getLocale());
   const loaded = loadSave(state.file, Date.now(), lang);
   state.data = loaded.data;
   diag.log("start", { recovered: loaded.recovered, fresh: !!loaded.fresh, lang, version: app.getVersion() });

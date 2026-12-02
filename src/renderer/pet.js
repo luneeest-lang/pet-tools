@@ -128,6 +128,7 @@
   window.pet.on("pet:scale", d => { px = d.px; footPad = d.footPad; cache.clear(); resize(); });
   window.pet.on("pet:show", f => { current = f; draw(); updateHit(); });
   window.pet.on("pet:debug", on => { debug = on; draw(); });
+  window.pet.on("pet:lang", lang => { document.documentElement.lang = lang; });
   window.addEventListener("resize", resize);
   resize();
   window.pet.send("pet:ready", {});
