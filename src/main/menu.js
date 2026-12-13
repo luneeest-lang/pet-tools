@@ -11,9 +11,13 @@ function buildMenuTemplate(state, lang, h) {
     { label: t("menu.create", lang), click: h.create },
     ...(state.custom ? [{ label: t("menu.restyle", lang), click: h.restyle }] : []),
     { label: t("menu.settings", lang), click: h.settings },
-    { label: t(state.debug ? "menu.debugOff" : "menu.debugOn", lang), click: h.toggleDebug }
+    { label: t("menu.about", lang), click: h.about }
   ];
-  if (state.debug) items.push({ label: t("menu.exportLog", lang), click: h.exportLog });
+  // 진단 메뉴는 개발 중이거나 --diagnostics로 실행했을 때만 보인다(출시판에서는 숨김).
+  if (state.dev) {
+    items.push({ label: t(state.debug ? "menu.debugOff" : "menu.debugOn", lang), click: h.toggleDebug });
+    if (state.debug) items.push({ label: t("menu.exportLog", lang), click: h.exportLog });
+  }
   items.push({ type: "separator" }, { label: t("menu.quit", lang), click: h.quit });
   return items;
 }

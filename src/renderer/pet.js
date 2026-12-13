@@ -96,12 +96,13 @@
   window.pet.on("pet:bubble", b => {
     const { ox, oy } = origin();
     const el = document.createElement("div");
-    el.className = "bubble" + (b.kind === "info" ? " info" : "");
+    const long = b.kind === "info" || b.kind === "tip";
+    el.className = "bubble" + (long ? " info" : "");
     el.textContent = b.text;
     layer.appendChild(el);
     // 여러 줄 말풍선도 펫 머리 위에, 창 안에 들어오게 놓는다.
     el.style.top = Math.max(2, oy - el.offsetHeight - 4) + "px";
-    setTimeout(() => el.remove(), b.kind === "info" ? 3100 : 1900);
+    setTimeout(() => el.remove(), b.kind === "tip" ? 5200 : b.kind === "info" ? 3100 : 1900);
     for (let i = 0; i < (b.hearts || 0); i++) {
       const h = pixelCanvas(HEART, { o: "#7a1830", "1": "#ffd0dc", "2": "#ff5a7e" }, 3);
       h.className = "heart";

@@ -1,0 +1,11 @@
+"AppBuild"
+{
+	"AppID" "APP_ID"
+	"Desc" "Pet Tools build"
+	"ContentRoot" "..\content\"
+	"BuildOutput" "..\output\"
+	"Depots"
+	{
+		"DEPOT_ID" "depot_build.vdf"
+	}
+}

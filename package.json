@@ -8,7 +8,8 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "start": "electron .",
-    "dist": "electron-builder --win --publish never"
+    "dist": "electron-builder --win --publish never",
+    "dist:steam": "electron-builder --win dir --publish never"
   },
   "devDependencies": {
     "electron": "^45.5.0",

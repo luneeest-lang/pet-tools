@@ -1,11 +1,12 @@
 // 앱 시작: 저장 불러오기 → 펫 창 → 시뮬레이션 루프(30fps) → 주기적 저장
 const path = require("path");
-const { app, screen, ipcMain, shell, BrowserWindow } = require("electron");
+const { app, screen, ipcMain, shell, BrowserWindow, dialog } = require("electron");
+const { createTutorial } = require("../core/tutorial.js");
 const { loadSave, writeSave } = require("../core/save.js");
 const { renderAllFrames } = require("../sprites/frames.js");
 const { createPetController, petWindowSize } = require("./petController.js");
 const { createPetWindow } = require("./petWindow.js");
-const { bubbleText, STRINGS, LANGS, langFromLocale } = require("./i18n.js");
+const { bubbleText, STRINGS, LANGS, langFromLocale, t } = require("./i18n.js");
 const { createTray } = require("./tray.js");
 const { openSettings } = require("./settingsWindow.js");
 const { openAdopt } = require("./adoptWindow.js");
@@ -24,7 +25,7 @@ const FPS = 30, SAVE_EVERY_MS = 5000;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
-const state = { win: null, controller: null, tray: null, data: null, file: null, lang: "en", hidden: false, debug: false, hooks: [],
+const state = { dev: false, tutorial: null, win: null, controller: null, tray: null, data: null, file: null, lang: "en", hidden: false, debug: false, hooks: [],
   frames: {}, lastHit: null, pointerDown: false, fullscreenHidden: false, lastFloorsLog: "", wins: [] };
 process.on("uncaughtException", e => diag.log("uncaught", e.stack || String(e)));
 process.on("unhandledRejection", e => diag.log("unhandled", (e && e.stack) || String(e)));
@@ -124,7 +125,11 @@ function start() {
       const { w, h } = c ? petWindowSize(c.getPet().spec, c.getSave().settings.scale) : petWindowSize(firstPet.spec, state.data.settings.scale);
       state.win.setBounds({ x: p.x, y: p.y, width: w, height: h });
     },
-    onBubble: b => { diag.log("bubble", b.kind); state.win.webContents.send("pet:bubble", { ...b, text: bubbleText(b, state.lang) }); }
+    onBubble: b => {
+      diag.log("bubble", b.kind);
+      state.win.webContents.send("pet:bubble", { ...b, text: bubbleText(b, state.lang) });
+      if (state.tutorial && (b.kind === "pat" || b.kind === "feed")) state.tutorial.event(b.kind, Date.now());
+    }
   });
 
   ipcMain.on("pet:ready", () => { sendFrames(); state.win.webContents.send("pet:lang", state.lang); });
@@ -133,7 +138,10 @@ function start() {
     state.pointerDown = p.type !== "up";
     if (p.type === "down") state.controller.grab(p.x, p.y, Date.now());
     else if (p.type === "move") state.controller.drag(p.x, p.y);
-    else state.controller.release(p.x, p.y, Date.now());
+    else {
+      state.controller.release(p.x, p.y, Date.now());
+      if (state.tutorial && state.controller.getMode() === "fall") state.tutorial.event("drop", Date.now());
+    }
   });
   ipcMain.on("pet:context", () => { state.tray.popup(state.win); state.hooks.forEach(h => h("context")); });
 
@@ -143,6 +151,10 @@ function start() {
     toggleHidden,
     settings: () => openSettings(),
     adopt: () => openAdopt(),
+    about: () => dialog.showMessageBox({
+      type: "none", title: app.getName(), message: app.getName(),
+      detail: t("about.body", state.lang, { version: app.getVersion() }), icon: require("./tray.js").petIcon(state.controller.getPet().spec)
+    }),
     create: () => openCreate("new"),
     restyle: () => openCreate("restyle"),
     toggleDebug: () => { state.debug = !state.debug; state.win.webContents.send("pet:debug", state.debug); diag.log("debug", state.debug); },
@@ -153,7 +165,7 @@ function start() {
     quit: () => app.quit()
   };
   const pet = state.controller.getPet();
-  state.tray = createTray({ spec: pet.spec, name: pet.name, lang: () => state.lang, getState: () => ({ hidden: state.hidden, debug: state.debug, custom: state.controller.getPet().origin === "custom" }), handlers });
+  state.tray = createTray({ spec: pet.spec, name: pet.name, lang: () => state.lang, getState: () => ({ hidden: state.hidden, debug: state.debug, dev: state.dev, custom: state.controller.getPet().origin === "custom" }), handlers });
 
   ipcMain.handle("settings:get", () => {
     const settings = state.controller.getSave().settings;
@@ -282,6 +294,7 @@ function start() {
 }
 
 app.whenReady().then(() => {
+  state.dev = !app.isPackaged || process.argv.includes("--diagnostics");
   state.file = path.join(app.getPath("userData"), "save.json");
   const lang = langFromLocale(app.getLocale());
   const loaded = loadSave(state.file, Date.now(), lang);
@@ -289,7 +302,15 @@ app.whenReady().then(() => {
   diag.log("start", { recovered: loaded.recovered, fresh: !!loaded.fresh, lang, version: app.getVersion() });
   try { start(); } catch (e) { diag.log("start-failed", e.stack || String(e)); throw e; }
   // 처음 실행하면 함께 지낼 친구부터 고르게 한다(그동안 보리가 기다린다).
-  if (loaded.fresh) openAdopt();
+  if (loaded.fresh) {
+    // 첫 실행 안내: 친구를 고르고(또는 입양 창을 닫고) 나면 펫이 말풍선으로 쓰는 법을 알려 준다.
+    state.tutorial = createTutorial({
+      say: key => state.win.webContents.send("pet:bubble", { kind: "tip", text: bubbleText({ kind: "tip", key }, state.lang) }),
+      done: () => { state.controller.getSave().settings.tutorialDone = true; save(); }
+    });
+    setInterval(() => state.tutorial.tick(Date.now()), 500);
+    openAdopt().once("closed", () => state.tutorial.start(Date.now()));
+  }
 });
 
 app.on("before-quit", () => { if (state.controller) save(); });

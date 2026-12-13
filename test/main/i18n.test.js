@@ -16,18 +16,19 @@ test("every string exists in Korean and English with the same variables", () => 
 const handlers = new Proxy({}, { get: (_o, k) => () => k });
 const labels = tpl => tpl.filter(i => i.type !== "separator").map(i => i.label);
 
-test("the menu offers feeding, summoning, hiding, adopting, settings, diagnostics and quit", () => {
+test("the menu offers feeding, summoning, hiding, adopting, making, settings, about and quit", () => {
   const ko = labels(buildMenuTemplate({ hidden: false, debug: false }, "ko", handlers));
-  assert.deepStrictEqual(ko, ["밥 주기", "펫 불러오기", "잠시 숨기기", "새 친구 입양하기", "우리 아이 만들기", "설정", "진단 모드 켜기", "종료"]);
+  assert.deepStrictEqual(ko, ["밥 주기", "펫 불러오기", "잠시 숨기기", "새 친구 입양하기", "우리 아이 만들기", "설정", "정보", "종료"]);
   const en = labels(buildMenuTemplate({ hidden: false, debug: false }, "en", handlers));
-  assert.deepStrictEqual(en, ["Feed", "Call pet", "Hide for now", "Adopt a new friend", "Make my pet", "Settings", "Turn on diagnostics", "Quit"]);
+  assert.deepStrictEqual(en, ["Feed", "Call pet", "Hide for now", "Adopt a new friend", "Make my pet", "Settings", "About", "Quit"]);
 });
 
 test("a hidden pet shows 'show again', and log export appears only in diagnostics mode", () => {
   const hidden = labels(buildMenuTemplate({ hidden: true, debug: false }, "ko", handlers));
   assert.ok(hidden.includes("다시 보이기") && !hidden.includes("잠시 숨기기"));
   assert.ok(!hidden.includes("로그 내보내기"));
-  const debug = labels(buildMenuTemplate({ hidden: false, debug: true }, "ko", handlers));
+  const debug = labels(buildMenuTemplate({ hidden: false, debug: true, dev: true }, "ko", handlers));
+  assert.ok(!labels(buildMenuTemplate({ hidden: false, debug: false }, "ko", handlers)).includes("진단 모드 켜기"));
   assert.ok(debug.includes("진단 모드 끄기") && debug.includes("로그 내보내기"));
 });
 
@@ -83,4 +84,13 @@ test("the app language follows Windows", () => {
 test("every friend has a Japanese and Chinese breed name", () => {
   const { PRESETS } = require("../../src/sprites/presets.js");
   for (const p of PRESETS) assert.ok(p.breed.ja && p.breed.zh && p.name.ja, p.id);
+});
+
+test("tips fit the pet window", () => {
+  const { bubbleText } = require("../../src/main/i18n.js");
+  for (const lang of ["ko", "en", "ja", "zh"]) for (const key of ["tip.pat", "tip.drag", "tip.tray", "tip.window"]) {
+    const text = bubbleText({ kind: "tip", key }, lang);
+    assert.ok(text && !text.includes("tip."), `${lang} ${key}`);
+    for (const l of text.split("\n")) assert.ok(l.length <= 22, `${lang} ${key}: "${l}"`);
+  }
 });

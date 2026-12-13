@@ -1,6 +1,8 @@
 // 화면 문구 (한국어, 영어)
 const STRINGS = {
   ko: {
+    "menu.about": "정보", "about.body": "버전 {version}\n\n바탕화면에서 함께 사는 도트 강아지·고양이.\n사진은 저장하거나 보내지 않아요.",
+    "tip.pat": "안녕! 나를 클릭해서\n쓰다듬어 줄래?", "tip.drag": "꾹 누른 채 끌면\n나를 옮길 수 있어요", "tip.tray": "배고프면 오른쪽 아래\n트레이 아이콘에서\n밥을 줘요", "tip.window": "가끔 열린 창 위로\n뛰어올라 놀아요!",
     "bubble.feed": "냠냠, 맛있어!",
     "bubble.pat": "헤헤, 좋아요",
     "bubble.sleeping": "쿨쿨... 자는 중이에요",
@@ -37,6 +39,8 @@ const STRINGS = {
     "adopt.owned": "우리 집 친구", "adopt.livingWith": "지금 함께"
   },
   en: {
+    "menu.about": "About", "about.body": "Version {version}\n\nPixel puppies and kittens that live on your desktop.\nPhotos are never saved or sent anywhere.",
+    "tip.pat": "Hi! Click me\nto give me a pat!", "tip.drag": "Hold and drag\nto move me around", "tip.tray": "Hungry? Feed me from\nthe tray icon at the\nbottom right", "tip.window": "Sometimes I'll hop\nonto your windows!",
     "bubble.feed": "Yum, tasty!",
     "bubble.pat": "Hehe, I like that",
     "bubble.sleeping": "Zzz... sleeping",
@@ -73,6 +77,8 @@ const STRINGS = {
     "adopt.owned": "Adopted before", "adopt.livingWith": "With you now"
   },
   ja: {
+    "menu.about": "情報", "about.body": "バージョン {version}\n\nデスクトップで一緒に暮らすドットのいぬ・ねこ。\n写真は保存も送信もしません。",
+    "tip.pat": "こんにちは！クリックして\nなでてくれる？", "tip.drag": "押したままドラッグで\n動かせるよ", "tip.tray": "おなかがすいたら\n右下のトレイから\nごはんをね", "tip.window": "ときどき開いた\nウィンドウに乗るよ！",
     "bubble.feed": "もぐもぐ、おいしい！",
     "bubble.pat": "えへへ、うれしい",
     "bubble.sleeping": "すやすや…おやすみ中",
@@ -109,6 +115,8 @@ const STRINGS = {
     "adopt.owned": "前に迎えた子", "adopt.livingWith": "いま一緒"
   },
   zh: {
+    "menu.about": "关于", "about.body": "版本 {version}\n\n住在桌面上的像素狗狗和猫咪。\n照片不会被保存或发送。",
+    "tip.pat": "你好！点击我\n摸摸我吧！", "tip.drag": "按住拖动\n就能把我移走", "tip.tray": "饿了就从右下角\n托盘图标\n喂我吧", "tip.window": "我有时会跳到\n打开的窗口上玩！",
     "bubble.feed": "嗷呜，好好吃！",
     "bubble.pat": "嘿嘿，好舒服",
     "bubble.sleeping": "呼呼……正在睡觉",
@@ -162,6 +170,7 @@ function t(key, lang, vars = {}) {
 
 function bubbleText(b, lang) {
   if (b.kind === "unlock") return t("bubble.unlock", lang, { move: t(`move.${b.move}`, lang) });
+  if (b.kind === "tip") return t(b.key, lang);
   if (b.kind === "bond") return t("bubble.bond", lang, { bond: t(`bond.${b.level}`, lang) });
   if (b.kind === "info") {
     const { BOND_LEVELS, bondLevel } = require("../core/affinity.js");

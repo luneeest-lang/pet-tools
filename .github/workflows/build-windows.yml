@@ -19,3 +19,9 @@ jobs:
           name: PetTools-Setup
           path: dist/*.exe
           if-no-files-found: error
+      # Steam에 올릴 폴더(설치 파일 없이 실행 파일과 리소스만). SteamPipe로 이 폴더를 올린다.
+      - uses: actions/upload-artifact@v5
+        with:
+          name: PetTools-Steam
+          path: dist/win-unpacked/
+          if-no-files-found: error
